@@ -34,6 +34,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: var(--space-5);
+      margin-bottom: var(--space-6);
     }
 
     .nmd-facts {
@@ -76,42 +77,100 @@
       color: var(--color-primary);
     }
 
-    .magic-square {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(52px, 1fr));
-      gap: var(--space-2);
-      max-width: 340px;
-      margin: var(--space-4) auto 0;
+    .magic-cta {
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      background-color: var(--color-primary-soft);
+      border: 1px solid rgba(139, 26, 26, 0.2);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
     }
 
-    .magic-cell {
-      aspect-ratio: 1 / 1;
-      display: grid;
-      place-items: center;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-border);
-      background-color: var(--color-surface);
-      font-family: var(--font-mono);
-      font-size: clamp(1.1rem, 2vw, 1.35rem);
-      font-weight: 700;
+    .magic-cta__text {
+      font-size: var(--text-sm);
+      margin: 0;
       color: var(--color-secondary-dark);
     }
 
-    .magic-cell--top {
-      background-color: var(--color-primary-soft);
-      border-color: var(--color-primary);
-      color: var(--color-primary-dark);
+    .stories-header {
+      margin-bottom: var(--space-4);
     }
 
-    .magic-sum {
-      text-align: center;
-      margin-top: var(--space-3);
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-5);
+    }
+
+    .story-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-5);
+    }
+
+    .story-card__tag {
+      align-self: flex-start;
+    }
+
+    .story-card__title {
+      font-size: var(--text-lg);
+      margin: 0;
+    }
+
+    .story-card__body {
       font-size: var(--text-sm);
       color: var(--color-text-muted);
+      margin: 0;
+    }
+
+    .rating-list {
+      list-style: none;
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: 118px 1fr 38px;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+    }
+
+    .rating-bar-bg {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+    }
+
+    .rating-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-secondary);
+    }
+
+    .rating-bar-fill--top {
+      background-color: var(--color-primary);
+    }
+
+    .rating-score {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: right;
+      color: var(--color-secondary-dark);
     }
 
     .nmd-actions {
-      margin-top: var(--space-5);
+      margin-top: var(--space-6);
       display: flex;
       gap: var(--space-3);
       flex-wrap: wrap;
@@ -156,52 +215,120 @@
             <li>Celebrated on <strong>22 December</strong>, the birth anniversary of <strong>Srinivasa Ramanujan</strong> (born 1887 in Erode, died 1920).</li>
             <li>Declared by the <strong>Government of India</strong>, first observed in <strong>2012</strong>.</li>
             <li>Largely self-taught; worked with <strong>G. H. Hardy</strong> at Cambridge; elected <strong>Fellow of the Royal Society in 1918</strong>.</li>
-            <li>Known for work on <strong>number theory</strong>, <strong>infinite series</strong> and <strong>partitions</strong>.</li>
+            <li>Known for extraordinary discoveries in <strong>number theory</strong>, <strong>infinite series</strong> and <strong>partitions</strong>.</li>
           </ul>
         </section>
 
         <section class="card">
-          <h2>1729 &amp; The Birthday Magic Square</h2>
+          <h2>1729 · The Famous Taxi Story</h2>
           <div class="taxicab-box" aria-label="1729 as the sum of two cubes in two ways">
             <span class="taxicab-box__eq">
               <span class="taxicab-box__highlight">1729</span> = 1&sup3; + 12&sup3; = 9&sup3; + 10&sup3;
             </span>
           </div>
 
-          <p style="margin-bottom: var(--space-2);">
-            His birthday magic square has top row <span class="mono">22, 12, 18, 87</span>; every row, column and diagonal totals <span class="mono">139</span>.
+          <p style="font-size: var(--text-sm); margin-bottom: var(--space-3);">
+            When G. H. Hardy visited Ramanujan in a London hospital, he remarked that his taxicab number,
+            <strong class="mono">1729</strong>, seemed "rather dull." Ramanujan replied on the spot:
+            <em>"No, it is a very interesting number; it is the smallest number expressible as the sum of two cubes in two different ways."</em>
           </p>
 
-          <div class="magic-square" role="grid" aria-label="Ramanujan's 4 by 4 birthday magic square">
-            <div class="magic-cell magic-cell--top" role="gridcell">22</div>
-            <div class="magic-cell magic-cell--top" role="gridcell">12</div>
-            <div class="magic-cell magic-cell--top" role="gridcell">18</div>
-            <div class="magic-cell magic-cell--top" role="gridcell">87</div>
-
-            <div class="magic-cell" role="gridcell">88</div>
-            <div class="magic-cell" role="gridcell">17</div>
-            <div class="magic-cell" role="gridcell">9</div>
-            <div class="magic-cell" role="gridcell">25</div>
-
-            <div class="magic-cell" role="gridcell">10</div>
-            <div class="magic-cell" role="gridcell">24</div>
-            <div class="magic-cell" role="gridcell">89</div>
-            <div class="magic-cell" role="gridcell">16</div>
-
-            <div class="magic-cell" role="gridcell">19</div>
-            <div class="magic-cell" role="gridcell">86</div>
-            <div class="magic-cell" role="gridcell">23</div>
-            <div class="magic-cell" role="gridcell">11</div>
+          <div class="magic-cta">
+            <p class="magic-cta__text">
+              Want to try Ramanujan's <strong>22 · 12 · 1887</strong> magic square interactively?
+            </p>
+            <a class="btn btn-primary" href="../games/birthday-magic-square/index.html" style="min-height: 40px; padding: 0.5rem 1rem;">
+              Play Birthday Magic Square &rarr;
+            </a>
           </div>
-
-          <p class="magic-sum">
-            Every row, column and diagonal sum = <strong class="mono">139</strong>
-          </p>
         </section>
       </div>
 
-      <div class="nmd-actions" id="back-actions" hidden>
-        <button type="button" class="btn btn-secondary" id="go-back-btn">Back to game</button>
+      <section aria-labelledby="fun-facts-heading">
+        <div class="stories-header">
+          <span class="badge badge--navy" style="margin-bottom: var(--space-2);">Behind the Genius</span>
+          <h2 id="fun-facts-heading" style="margin-bottom: var(--space-1);">Fun Facts &amp; Unbelievable Stories</h2>
+          <p class="muted" style="margin-bottom: 0;">
+            Real moments from Ramanujan's life that sound almost too wild to be true.
+          </p>
+        </div>
+
+        <div class="stories-grid">
+          <article class="card story-card">
+            <span class="badge badge--navy story-card__tag">College Years</span>
+            <h3 class="story-card__title">Failed College Because of Maths</h3>
+            <p class="story-card__body">
+              Ramanujan was so obsessed with mathematics that he neglected and failed his other college subjects (like English, physiology, and Sanskrit), lost his scholarship, and never earned an Indian college degree — yet went on to become a Fellow of the Royal Society in London.
+            </p>
+          </article>
+
+          <article class="card story-card">
+            <span class="badge badge--navy story-card__tag">The Notebooks</span>
+            <h3 class="story-card__title">Worked on a Slate, Kept Only Answers</h3>
+            <p class="story-card__body">
+              Paper was too expensive for his family, so he solved long calculations on a chalk slate, wiped the steps off with his elbow, and wrote only the final results in his notebooks — leaving mathematicians decades of detective work to reconstruct the proofs.
+            </p>
+          </article>
+
+          <article class="card story-card">
+            <span class="badge badge--navy story-card__tag">1913 Letter</span>
+            <h3 class="story-card__title">The Letter Hardy Almost Trashed</h3>
+            <p class="story-card__body">
+              Working as a shipping clerk in Madras, Ramanujan mailed 120 unproven theorems to Cambridge professor G. H. Hardy. Hardy first suspected a crank or hoax, then stayed up past midnight with J. E. Littlewood and realized he had discovered a towering genius.
+            </p>
+          </article>
+
+          <article class="card story-card">
+            <span class="badge badge--maroon story-card__tag">0–100 Scale</span>
+            <h3 class="story-card__title">Hardy's "100 out of 100" Talent Score</h3>
+            <p class="story-card__body">
+              G. H. Hardy once rated mathematicians on a private 0–100 scale of pure natural talent:
+            </p>
+            <ul class="rating-list" aria-label="Hardy's talent ratings">
+              <li class="rating-row">
+                <span><strong>Ramanujan</strong></span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill rating-bar-fill--top" style="width: 100%;"></div></div>
+                <span class="rating-score" style="color: var(--color-primary);">100</span>
+              </li>
+              <li class="rating-row">
+                <span>David Hilbert</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 80%;"></div></div>
+                <span class="rating-score">80</span>
+              </li>
+              <li class="rating-row">
+                <span>J. E. Littlewood</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 30%;"></div></div>
+                <span class="rating-score">30</span>
+              </li>
+              <li class="rating-row">
+                <span>G. H. Hardy</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 25%;"></div></div>
+                <span class="rating-score">25</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="card story-card">
+            <span class="badge badge--navy story-card__tag">1976 Discovery</span>
+            <h3 class="story-card__title">The "Lost Notebook" in a Forgotten Box</h3>
+            <p class="story-card__body">
+              Fifty-six years after Ramanujan passed away at age 32, mathematician George Andrews opened a dusty box at Trinity College library and found loose sheets packed with over 600 of Ramanujan's final formulas — ideas now used even in studying black holes.
+            </p>
+          </article>
+
+          <article class="card story-card">
+            <span class="badge badge--navy story-card__tag">Inspiration</span>
+            <h3 class="story-card__title">Equations Seen in Dreams</h3>
+            <p class="story-card__body">
+              Ramanujan often credited his flashes of insight to his family goddess Namagiri, saying formulas appeared to him in dreams. As he famously put it: <em>"An equation for me has no meaning, unless it represents a thought of God."</em>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <div class="nmd-actions" id="back-actions">
+        <button type="button" class="btn btn-secondary" id="go-back-btn" hidden>&larr; Back to game</button>
+        <a class="btn btn-outline" href="../index.html">Browse All 14 Games</a>
       </div>
     </div>
   </main>
@@ -219,9 +346,8 @@
       });
 
       if (window.history.length > 1) {
-        var backActions = document.getElementById('back-actions');
         var backBtn = document.getElementById('go-back-btn');
-        backActions.hidden = false;
+        backBtn.hidden = false;
         backBtn.addEventListener('click', function () {
           window.history.back();
         });
