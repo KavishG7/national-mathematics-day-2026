@@ -1,0 +1,43 @@
+/* 6174 (Kaprekar's Constant) · Specific Styles */
+.hero-6174 {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.hero-6174__num {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.08em;
+}
+
+.kap-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.kap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  flex-wrap: wrap;
+}
+
+.kap-row--final {
+  border-color: var(--color-success);
+  background-color: var(--color-success-soft);
+  font-weight: 700;
+}

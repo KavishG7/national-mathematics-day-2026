@@ -1,0 +1,17 @@
+/* Chaos Game · Specific Styles */
+.chaos-canvas-wrap {
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-top: var(--space-4);
+  display: flex;
+  justify-content: center;
+}
+
+.chaos-canvas {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  display: block;
+}

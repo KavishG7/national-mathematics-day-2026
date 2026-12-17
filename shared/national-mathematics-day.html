@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>National Mathematics Day 2026 · Srinivasa Ramanujan</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <style>
+    .nmd-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+      margin-bottom: var(--space-5);
+    }
+
+    .nmd-hero__copy {
+      flex: 1 1 360px;
+    }
+
+    .nmd-hero__date {
+      font-family: var(--font-mono);
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      color: var(--color-primary);
+      text-align: right;
+    }
+
+    .nmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-5);
+    }
+
+    .nmd-facts {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .nmd-facts li {
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .taxicab-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding: var(--space-5);
+      background-color: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      margin-bottom: var(--space-4);
+      text-align: center;
+    }
+
+    .taxicab-box__eq {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+      color: var(--color-secondary-dark);
+    }
+
+    .taxicab-box__highlight {
+      color: var(--color-primary);
+    }
+
+    .magic-square {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(52px, 1fr));
+      gap: var(--space-2);
+      max-width: 340px;
+      margin: var(--space-4) auto 0;
+    }
+
+    .magic-cell {
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 700;
+      color: var(--color-secondary-dark);
+    }
+
+    .magic-cell--top {
+      background-color: var(--color-primary-soft);
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+
+    .magic-sum {
+      text-align: center;
+      margin-top: var(--space-3);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .nmd-actions {
+      margin-top: var(--space-5);
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .nmd-hero__date {
+        text-align: left;
+      }
+
+      .nmd-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card nmd-hero">
+        <div class="nmd-hero__copy">
+          <span class="badge badge--maroon">National Mathematics Day 2026</span>
+          <h1 style="margin-top: var(--space-3);">Celebrating Srinivasa Ramanujan</h1>
+          <p class="muted" style="margin-bottom: 0;">
+            Celebrated on 22 December, the birth anniversary of Srinivasa Ramanujan (born 1887 in Erode, died 1920).
+          </p>
+        </div>
+        <div class="nmd-hero__date">
+          <div>22 · 12 · 1887</div>
+          <div class="muted" style="font-family: var(--font-body); font-size: var(--text-xs); font-weight: 500;">
+            First observed in 2012
+          </div>
+        </div>
+      </section>
+
+      <div class="nmd-grid">
+        <section class="card">
+          <h2>About National Mathematics Day</h2>
+          <ul class="nmd-facts">
+            <li>Celebrated on <strong>22 December</strong>, the birth anniversary of <strong>Srinivasa Ramanujan</strong> (born 1887 in Erode, died 1920).</li>
+            <li>Declared by the <strong>Government of India</strong>, first observed in <strong>2012</strong>.</li>
+            <li>Largely self-taught; worked with <strong>G. H. Hardy</strong> at Cambridge; elected <strong>Fellow of the Royal Society in 1918</strong>.</li>
+            <li>Known for work on <strong>number theory</strong>, <strong>infinite series</strong> and <strong>partitions</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>1729 &amp; The Birthday Magic Square</h2>
+          <div class="taxicab-box" aria-label="1729 as the sum of two cubes in two ways">
+            <span class="taxicab-box__eq">
+              <span class="taxicab-box__highlight">1729</span> = 1&sup3; + 12&sup3; = 9&sup3; + 10&sup3;
+            </span>
+          </div>
+
+          <p style="margin-bottom: var(--space-2);">
+            His birthday magic square has top row <span class="mono">22, 12, 18, 87</span>; every row, column and diagonal totals <span class="mono">139</span>.
+          </p>
+
+          <div class="magic-square" role="grid" aria-label="Ramanujan's 4 by 4 birthday magic square">
+            <div class="magic-cell magic-cell--top" role="gridcell">22</div>
+            <div class="magic-cell magic-cell--top" role="gridcell">12</div>
+            <div class="magic-cell magic-cell--top" role="gridcell">18</div>
+            <div class="magic-cell magic-cell--top" role="gridcell">87</div>
+
+            <div class="magic-cell" role="gridcell">88</div>
+            <div class="magic-cell" role="gridcell">17</div>
+            <div class="magic-cell" role="gridcell">9</div>
+            <div class="magic-cell" role="gridcell">25</div>
+
+            <div class="magic-cell" role="gridcell">10</div>
+            <div class="magic-cell" role="gridcell">24</div>
+            <div class="magic-cell" role="gridcell">89</div>
+            <div class="magic-cell" role="gridcell">16</div>
+
+            <div class="magic-cell" role="gridcell">19</div>
+            <div class="magic-cell" role="gridcell">86</div>
+            <div class="magic-cell" role="gridcell">23</div>
+            <div class="magic-cell" role="gridcell">11</div>
+          </div>
+
+          <p class="magic-sum">
+            Every row, column and diagonal sum = <strong class="mono">139</strong>
+          </p>
+        </section>
+      </div>
+
+      <div class="nmd-actions" id="back-actions" hidden>
+        <button type="button" class="btn btn-secondary" id="go-back-btn">Back to game</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/animate.js"></script>
+  <script src="js/shell.js"></script>
+  <script>
+    (function () {
+      window.MathsDayShell.mountShell({
+        rootPath: '..',
+        ramanujanHref: 'national-mathematics-day.html',
+        isRamanujanPage: true
+      });
+
+      if (window.history.length > 1) {
+        var backActions = document.getElementById('back-actions');
+        var backBtn = document.getElementById('go-back-btn');
+        backActions.hidden = false;
+        backBtn.addEventListener('click', function () {
+          window.history.back();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

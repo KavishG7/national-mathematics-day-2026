@@ -1,0 +1,151 @@
+/* 21 Cards · Specific Styles */
+.hero-21 {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  gap: 8px;
+}
+
+.hero-21-col {
+  display: grid;
+  gap: 6px;
+}
+
+.hero-21-chip {
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.hero-21-chip--accent {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.cols-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.col-panel {
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.col-panel__title {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+  margin-bottom: 4px;
+}
+
+.mini-card {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-alt);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.mini-card--red {
+  color: var(--color-error);
+}
+
+.col-btn {
+  margin-top: auto;
+  width: 100%;
+}
+
+.secret-reveal-card {
+  width: 150px;
+  height: 210px;
+  margin: var(--space-4) auto;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  border: 2.5px solid var(--color-primary);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.85rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.secret-reveal-card--red {
+  color: var(--color-error);
+}
+
+.secret-reveal-card__pip {
+  font-size: 3rem;
+  text-align: center;
+  line-height: 1;
+}
+
+.range-bar {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.range-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.range-dot--active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .cols-grid {
+    gap: var(--space-2);
+  }
+
+  .col-panel {
+    padding: var(--space-2);
+  }
+
+  .mini-card {
+    font-size: 1rem;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .col-btn {
+    padding-inline: 0.4rem;
+    font-size: 0.85rem;
+  }
+}

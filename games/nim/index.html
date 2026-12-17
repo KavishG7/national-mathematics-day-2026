@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nim · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <!-- 1. Hero -->
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Combinatorial Strategy</span>
+          </div>
+          <h1 id="game-title">Nim</h1>
+          <p class="game-hero__challenge">
+            Rows of 3, 5 and 7 stones — outsmart the laptop and take the final stone.
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <div class="hero-stones">
+            <div class="hero-stones__row">
+              <span class="hero-stone hero-stone--accent"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+            </div>
+            <div class="hero-stones__row">
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+            </div>
+            <div class="hero-stones__row">
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+              <span class="hero-stone"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button
+          type="button"
+          class="game-tab"
+          id="tab-play"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-play"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          class="game-tab"
+          id="tab-secret"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-secret"
+        >
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <!-- 2. Play Panel (Game First, Zero Hints About Binary/XOR) -->
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Choose who goes first: you or the laptop.</li>
+            <li>On your turn, click a stone to take it and every stone to its right in that row.</li>
+            <li>Whoever takes the very last stone wins.</li>
+          </ol>
+        </div>
+
+        <div class="stage-bar">
+          <div class="nim-starter-group">
+            <button type="button" class="btn btn-primary" id="start-human-btn" aria-pressed="true">New game · You start</button>
+            <button type="button" class="btn btn-secondary" id="start-laptop-btn" aria-pressed="false">New game · Laptop starts</button>
+          </div>
+        </div>
+
+        <div class="nim-board" id="nim-board" aria-label="Nim stone rows"></div>
+
+        <div class="nim-status" id="nim-status" aria-live="polite">
+          <span class="nim-status__text" id="nim-status-text">Your turn.</span>
+          <span class="badge badge--navy" id="nim-status-badge">Your turn</span>
+        </div>
+      </section>
+
+      <!-- 3. Learn the Secret Panel -->
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">
+            Try beating the laptop first! Once you unlock the mathematical secret, you will see the exact winning formula.
+          </p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">
+              Give it one more try if you're close — or unlock the binary XOR strategy right now.
+            </p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">Binary Nim-Sum Strategy</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">
+                  Players alternate removing one or more stones from a single row. You cannot take stones from two different rows in the same turn, and the player who removes the final stone wins.
+                </p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can You Win?</h3>
+                <p style="margin-bottom: 0;">
+                  <strong>Moving first:</strong> yes, you win <em>only with perfect play</em>, beginning by taking <strong>exactly one stone</strong> (from any row).<br>
+                  <strong>Moving second:</strong> the laptop takes 1 stone on its opening move and can force a win against every reply.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p>
+              Write each row's stone count in binary and compute their bitwise <strong>XOR</strong> (also called the <strong>Nim-sum</strong>):
+            </p>
+            <ul style="padding-left: 1.3rem; display: grid; gap: var(--space-2); margin-bottom: var(--space-4);">
+              <li>Start position: <span class="mono">3 = 011₂</span>, <span class="mono">5 = 101₂</span>, <span class="mono">7 = 111₂</span>.</li>
+              <li>Bitwise XOR: <span class="mono">011 ⊕ 101 ⊕ 111 = 001 ≠ 0</span>. Notice the <span class="mono">1</span>s column has three <span class="mono">1</span>s (odd).</li>
+              <li>Taking <strong>1 stone</strong> from any row changes its lowest bit from <span class="mono">1</span> to <span class="mono">0</span>, making every binary column even (<span class="mono">XOR = 000</span>).</li>
+              <li>From <span class="mono">XOR = 0</span>, <em>any</em> legal move changes at least one column to odd (<span class="mono">XOR ≠ 0</span>), so the other player can always restore <span class="mono">XOR = 0</span> until reaching <span class="mono">[0, 0, 0]</span>!</li>
+            </ul>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Binary Walkthrough</h3>
+                <span class="badge badge--navy" id="nim-step-counter">Step 1 of 4</span>
+              </div>
+            </div>
+
+            <div class="step-box">
+              <div id="nim-step-visual"></div>
+              <p id="nim-step-text" style="margin-bottom: 0;"></p>
+            </div>
+
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="nim-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="nim-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="nim-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              Nim is the foundation of <strong>combinatorial game theory</strong> (via the Sprague–Grundy theorem, which proves every impartial game is equivalent to a Nim pile). The exact same bitwise XOR parity check is used in <strong>RAID disk recovery</strong> and <strong>network error detection</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme &amp; Shell Sample · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <style>
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-5);
+      margin-top: var(--space-5);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .swatch {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--color-surface);
+    }
+
+    .swatch__color {
+      height: 54px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .swatch__meta {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--text-xs);
+    }
+
+    .swatch__name {
+      font-weight: 600;
+      display: block;
+    }
+
+    .swatch__hex {
+      font-family: var(--font-mono);
+      color: var(--color-text-muted);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .sample-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+    }
+
+    .sample-number {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .toast-status {
+      margin-top: var(--space-3);
+      min-height: 1.5rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card sample-banner">
+        <div>
+          <span class="badge badge--navy">Step 1 · Theme &amp; Shared Shell</span>
+          <h1 style="margin-top: var(--space-3);">Academic Exhibition Design System</h1>
+          <p class="muted" style="max-width: 56ch; margin-bottom: 0;">
+            Shared palette, local typography, 16px rounded cards, and institutional branding for all Mathematics Day 2026 interactive stalls.
+          </p>
+        </div>
+        <div style="text-align: right;">
+          <div class="sample-number">1729</div>
+          <div class="muted" style="font-size: var(--text-xs);">JetBrains Mono · Tabular Numbers</div>
+        </div>
+      </section>
+
+      <div class="sample-grid">
+        <section class="card">
+          <h2>Colour Tokens</h2>
+          <p class="muted" style="font-size: var(--text-sm);">Primary maroon, secondary navy, warm cream surfaces, and semantic states.</p>
+          <div class="swatch-grid">
+            <div class="swatch">
+              <div class="swatch__color" style="background: #8B1A1A;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Primary Maroon</span><span class="swatch__hex">#8B1A1A</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #6B1010;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Dark Maroon</span><span class="swatch__hex">#6B1010</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #17365D;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Secondary Navy</span><span class="swatch__hex">#17365D</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #0F2440;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Dark Navy</span><span class="swatch__hex">#0F2440</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #FAF9F7;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Background</span><span class="swatch__hex">#FAF9F7</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #F8F6F3;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Background Alt</span><span class="swatch__hex">#F8F6F3</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #FFFFFF;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Card Surface</span><span class="swatch__hex">#FFFFFF</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #E8E6E3;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Border</span><span class="swatch__hex">#E8E6E3</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #2E7D32;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Success</span><span class="swatch__hex">#2E7D32</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch__color" style="background: #C62828;"></div>
+              <div class="swatch__meta"><span class="swatch__name">Error</span><span class="swatch__hex">#C62828</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Typography &amp; Controls</h2>
+          <p class="muted" style="font-size: var(--text-sm);">
+            <strong>Playfair Display</strong> for headings, <strong>Inter</strong> for readable body copy, and <strong>JetBrains Mono</strong> for numbers.
+          </p>
+          <div class="card card--alt" style="padding: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="mono" style="font-size: var(--text-lg); font-weight: 700;">
+              22 + 12 + 18 + 87 = 139
+            </div>
+            <div class="muted" style="font-size: var(--text-xs); margin-top: var(--space-1);">
+              All font files stored locally in <code>shared/fonts/</code> for offline laptop use.
+            </div>
+          </div>
+
+          <div class="button-row" style="margin-bottom: var(--space-4);">
+            <button type="button" class="btn btn-primary" id="sample-primary-btn">Primary Action</button>
+            <button type="button" class="btn btn-secondary" id="sample-secondary-btn">Secondary Action</button>
+            <button type="button" class="btn btn-outline" id="sample-outline-btn">Outline Action</button>
+          </div>
+
+          <div class="button-row">
+            <span class="badge badge--success">Success State</span>
+            <span class="badge badge--error">Error State</span>
+            <span class="badge badge--maroon">Corner Radius: 16px</span>
+          </div>
+
+          <div class="toast-status" id="sample-status" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/animate.js"></script>
+  <script src="js/shell.js"></script>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('sample-status');
+      function setStatus(msg, target) {
+        statusEl.textContent = msg;
+        if (target) window.MathsDayAnimate.pulse(target);
+      }
+
+      window.MathsDayShell.mountShell({
+        rootPath: '..',
+        ramanujanHref: '#ramanujan-preview'
+      });
+
+      document.getElementById('sample-primary-btn').addEventListener('click', function () {
+        setStatus('Primary button clicked.', this);
+      });
+      document.getElementById('sample-secondary-btn').addEventListener('click', function () {
+        setStatus('Secondary button clicked.', this);
+      });
+      document.getElementById('sample-outline-btn').addEventListener('click', function () {
+        setStatus('Outline button clicked.', this);
+      });
+    })();
+  </script>
+</body>
+</html>

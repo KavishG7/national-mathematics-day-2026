@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6174 · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Number Theory · Kaprekar</span>
+          </div>
+          <h1 id="game-title">6174</h1>
+          <p class="game-hero__challenge">
+            Pick any four digits (not all the same) — sort, subtract, and watch every number fall into 6174.
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <div class="hero-6174">
+            <div class="hero-6174__num">6174</div>
+            <div class="muted" style="font-size: var(--text-xs);">7641 − 1467 = 6174</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button type="button" class="game-tab" id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button type="button" class="game-tab" id="tab-secret" role="tab" aria-selected="false" aria-controls="panel-secret">
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Enter any 4 digits, not all identical (leading zeros like <span class="mono">0019</span> are welcome).</li>
+            <li>Each step rearranges the digits largest-first minus smallest-first.</li>
+            <li>Count how many steps it takes to hit the target.</li>
+          </ol>
+        </div>
+
+        <div class="play-stage">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="kap-input">Four digits (not all equal)</label>
+              <input class="text-input" id="kap-input" inputmode="numeric" maxlength="4" placeholder="e.g. 3524">
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-primary" id="kap-go-btn">Go</button>
+              <button type="button" class="btn btn-secondary" id="kap-random-btn">Random 4-digit</button>
+              <button type="button" class="btn btn-outline" id="kap-reset-btn">Play again</button>
+            </div>
+          </div>
+
+          <div class="kap-steps" id="kap-steps" aria-live="polite"></div>
+          <div class="error-msg" id="kap-error" role="alert" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">Try a few 4-digit numbers first — can you find one that takes all 7 steps?</p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">Unlock why every 4-digit number lands on 6174 in at most 7 steps.</p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">Kaprekar's Constant</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">Pick any 4-digit number with at least two different digits, pad with leading zeros if needed, and repeat <span class="mono">desc − asc</span>.</p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can You Escape 6174?</h3>
+                <p style="margin-bottom: 0;">No — Indian mathematician <strong>D. R. Kaprekar</strong> discovered in 1949 that all 9,990 valid 4-digit numbers reach <span class="mono">6174</span> within <strong>7 steps</strong>, and <span class="mono">7641 − 1467 = 6174</span> is a fixed point.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p style="margin-bottom: 0;">
+              Writing the digits in descending order <span class="mono">d ≥ c ≥ b ≥ a</span> gives <span class="mono">1000d + 100c + 10b + a</span>, and ascending gives <span class="mono">1000a + 100b + 10c + d</span>. Their difference is <span class="mono">999(d − a) + 90(c − b)</span> — which depends only on the two gaps <span class="mono">(d − a)</span> and <span class="mono">(c − b)</span>! Since there are only 55 valid pairs of gaps, the entire map collapses quickly onto the unique fixed point <span class="mono">6174</span>.
+            </p>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Worked Example (3524)</h3>
+                <span class="badge badge--navy" id="kap-step-counter">Step 1 of 3</span>
+              </div>
+            </div>
+            <div class="step-box">
+              <div id="kap-step-visual"></div>
+              <p id="kap-step-text" style="margin-bottom: 0; margin-top: var(--space-3);"></p>
+            </div>
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="kap-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="kap-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="kap-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              Kaprekar's routine is a finite <strong>discrete dynamical system</strong> with a single global attractor — the same mathematical concept used to study stability, fixed points, and convergence in algorithms and iterative solvers.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="../../shared/js/stepper.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

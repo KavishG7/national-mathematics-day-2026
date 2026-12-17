@@ -1,0 +1,63 @@
+/* Flipped Card · Specific Styles */
+.hero-parity {
+  display: grid;
+  grid-template-columns: repeat(4, 30px);
+  gap: 5px;
+}
+
+.hero-parity-cell {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.hero-parity-cell--dark {
+  background-color: var(--color-secondary-dark);
+  border-color: var(--color-secondary-dark);
+}
+
+.hero-parity-cell--mark {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.parity-grid {
+  display: grid;
+  gap: 8px;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.parity-cell {
+  aspect-ratio: 1 / 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-secondary-dark);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.parity-cell--dark {
+  background-color: var(--color-secondary-dark);
+  border-color: var(--color-secondary-dark);
+  color: #FFFFFF;
+}
+
+.parity-cell--found {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  transform: scale(1.06);
+}

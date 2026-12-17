@@ -1,0 +1,78 @@
+/* Birthday Magic Square · Specific Styles */
+.hero-square {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 6px;
+}
+
+.hero-sq-cell {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.hero-sq-cell--top {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary-dark);
+  color: #FFFFFF;
+}
+
+.bms-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(56px, 1fr));
+  gap: 10px;
+  max-width: 380px;
+  margin: var(--space-4) auto 0;
+}
+
+.bms-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.bms-cell--top {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.bms-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(60px, 1fr));
+  gap: 6px;
+  max-width: 380px;
+  margin: 0 auto var(--space-3);
+}
+
+.bms-formula-cell {
+  padding: 0.55rem 0.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.bms-formula-cell--top {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}

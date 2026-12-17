@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flipped Card · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Error Detection &amp; Parity</span>
+          </div>
+          <h1 id="game-title">Flipped Card</h1>
+          <p class="game-hero__challenge">
+            Make any pattern on a 5×5 board, expand it, flip one secret square — the laptop catches it every time.
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <div class="hero-parity">
+            <div class="hero-parity-cell hero-parity-cell--dark"></div>
+            <div class="hero-parity-cell"></div>
+            <div class="hero-parity-cell hero-parity-cell--dark"></div>
+            <div class="hero-parity-cell"></div>
+            <div class="hero-parity-cell"></div>
+            <div class="hero-parity-cell hero-parity-cell--mark"></div>
+            <div class="hero-parity-cell hero-parity-cell--dark"></div>
+            <div class="hero-parity-cell"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button type="button" class="game-tab" id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button type="button" class="game-tab" id="tab-secret" role="tab" aria-selected="false" aria-controls="panel-secret">
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Click squares on the 5×5 grid to create any dark/light pattern, then press <strong>Continue to 6×6</strong>.</li>
+            <li>While a friend looks away, flip <strong>one</strong> square anywhere on the 6×6 board.</li>
+            <li>Press <strong>Reveal</strong> to pinpoint the exact flipped square!</li>
+          </ol>
+        </div>
+
+        <div class="stage-bar">
+          <p id="fc-prompt" style="margin: 0; font-weight: 600;" aria-live="polite"></p>
+          <div class="stage-actions">
+            <button type="button" class="btn btn-secondary" id="fc-random-btn">Random pattern</button>
+            <button type="button" class="btn btn-outline" id="fc-reset-btn">Play again</button>
+          </div>
+        </div>
+
+        <div class="play-stage">
+          <div class="parity-grid" id="fc-grid" role="group" aria-label="Flip board"></div>
+
+          <div style="text-align: center; margin-top: var(--space-5);">
+            <button type="button" class="btn btn-primary" id="fc-action-btn">Continue to 6×6</button>
+          </div>
+
+          <div class="result-box" id="fc-result" aria-live="polite" hidden></div>
+          <div class="error-msg" id="fc-error" role="alert" aria-live="polite" style="text-align: center;"></div>
+        </div>
+      </section>
+
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">Play a round and flip a square on the 6×6 grid before uncovering how parity finds it.</p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">Unlock the 2D parity-bit trick now?</p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">2D Even Parity Code</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">Set up a 5×5 grid of cards face-up/face-down, add one extra row and column as "check" cards so every row and column has an even count of dark cards, then invite someone to flip one card.</p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can You Beat It?</h3>
+                <p style="margin-bottom: 0;">For any single flip (even on the 6th row or column!), the trick catches it <strong>100% of the time</strong> without memorizing the board.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p style="margin-bottom: 0;">
+              Each check card in column 6 equals the XOR sum of its 5 row cards (<span class="mono">c₁ ⊕ c₂ ⊕ c₃ ⊕ c₄ ⊕ c₅</span>), and row 6 equals the XOR sum of each column — making all 6 rows and all 6 columns have <strong>even parity</strong>. Flipping any single cell changes both its row sum and its column sum from even to odd, uniquely pinning down its coordinates <span class="mono">(row, col)</span>!
+            </p>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Parity Walkthrough</h3>
+                <span class="badge badge--navy" id="fc-step-counter">Step 1 of 3</span>
+              </div>
+            </div>
+            <div class="step-box">
+              <div id="fc-step-visual"></div>
+              <p id="fc-step-text" style="margin-bottom: 0; margin-top: var(--space-3);"></p>
+            </div>
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="fc-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="fc-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="fc-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              This is a <strong>two-dimensional parity-check code</strong> — the exact building block behind <strong>RAM ECC memory</strong>, <strong>QR code error correction</strong>, and digital telecommunications!
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="../../shared/js/stepper.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

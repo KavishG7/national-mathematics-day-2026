@@ -1,0 +1,334 @@
+/* ==========================================================================
+   National Mathematics Day 2026 · Shared Game Page Structure
+   Hero, Play / Learn the Secret Tabs, Rules Strip, Secret Gate, Worked Steps
+   ========================================================================== */
+
+.game-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.9fr);
+  gap: var(--space-6);
+  align-items: center;
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+  margin-bottom: var(--space-5);
+}
+
+.game-hero__eyebrow {
+  margin-bottom: var(--space-3);
+}
+
+.game-hero__challenge {
+  font-size: clamp(1.05rem, 1.7vw, var(--text-lg));
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+  max-width: 48ch;
+}
+
+.game-hero__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+}
+
+/* View Switcher Tabs (Play / Learn the secret) */
+.game-tabs {
+  display: inline-flex;
+  gap: var(--space-2);
+  padding: 6px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+.game-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.game-tab:hover {
+  background-color: var(--color-bg-alt);
+}
+
+.game-tab[aria-selected="true"] {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.game-panel[hidden] {
+  display: none;
+}
+
+/* Three-line Rules Strip */
+.rules-strip {
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.rules-strip__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+/* Stage Toolbar */
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Secret Gate (Locked -> Confirm -> Unlocked) */
+.secret-gate-card {
+  text-align: center;
+  padding: var(--space-8) var(--space-5);
+}
+
+.secret-gate-card__icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto var(--space-4);
+  border-radius: 50%;
+  background-color: var(--color-secondary-soft);
+  color: var(--color-secondary);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.secret-gate-card__desc {
+  max-width: 48ch;
+  margin: 0 auto var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.secret-confirm {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.secret-confirm__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+}
+
+/* Unlocked Secret Sections */
+.secret-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.secret-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.secret-section {
+  margin-bottom: var(--space-5);
+}
+
+.secret-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.secret-table th,
+.secret-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.secret-table th {
+  color: var(--color-secondary-dark);
+  font-weight: 600;
+  background-color: var(--color-bg-alt);
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+}
+
+/* Shared Form Inputs, Stage Panels & Result Displays */
+.play-stage {
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+
+.form-field label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-secondary-dark);
+}
+
+.text-input {
+  min-height: 48px;
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 600;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px var(--color-secondary-soft);
+}
+
+.big-display {
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.result-box {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.result-box--success {
+  background-color: var(--color-success-soft);
+  border-color: var(--color-success);
+}
+
+.result-box--error {
+  background-color: var(--color-error-soft);
+  border-color: var(--color-error);
+}
+
+.error-msg {
+  margin-top: var(--space-3);
+  min-height: 1.4rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.step-box {
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+@media (max-width: 720px) {
+  .game-hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .game-hero__challenge {
+    margin-bottom: var(--space-4);
+  }
+
+  .game-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .game-tab {
+    width: 100%;
+    padding-inline: var(--space-3);
+  }
+
+  .rules-strip {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .secret-gate-card {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .secret-grid {
+    grid-template-columns: 1fr;
+  }
+}

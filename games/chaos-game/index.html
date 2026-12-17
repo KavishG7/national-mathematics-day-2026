@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chaos Game · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Fractals &amp; Dynamical Systems</span>
+          </div>
+          <h1 id="game-title">Chaos Game</h1>
+          <p class="game-hero__challenge">
+            Jump halfway toward a random triangle corner thousands of times — what hidden shape emerges from pure randomness?
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <svg width="160" height="140" viewBox="0 0 160 140" role="presentation">
+            <polygon points="80,10 15,126 145,126" fill="none" stroke="#17365D" stroke-width="2.5"/>
+            <polygon points="80,10 47.5,68 112.5,68" fill="#8B1A1A" opacity="0.16" stroke="#8B1A1A" stroke-width="1.5"/>
+            <polygon points="47.5,68 15,126 80,126" fill="#17365D" opacity="0.12" stroke="#17365D" stroke-width="1.5"/>
+            <polygon points="112.5,68 80,126 145,126" fill="#17365D" opacity="0.12" stroke="#17365D" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button type="button" class="game-tab" id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button type="button" class="game-tab" id="tab-secret" role="tab" aria-selected="false" aria-controls="panel-secret">
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Start with three triangle corners and a point inside.</li>
+            <li>Each dot jumps halfway to one of the three corners chosen at random.</li>
+            <li>Click <strong>Add 3,000 dots</strong> a few times and watch what shape forms!</li>
+          </ol>
+        </div>
+
+        <div class="play-stage">
+          <div class="stage-bar">
+            <span class="badge badge--navy mono" id="cg-count" aria-live="polite">0 dots</span>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-secondary" id="cg-100-btn">Add 100 dots</button>
+              <button type="button" class="btn btn-primary" id="cg-3000-btn">Add 3,000 dots</button>
+              <button type="button" class="btn btn-outline" id="cg-reset-btn">Play again</button>
+            </div>
+          </div>
+
+          <div class="chaos-canvas-wrap">
+            <canvas class="chaos-canvas" id="cg-canvas" width="600" height="520" aria-label="Chaos game canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">Add at least 6,000 dots first to watch the fractal appear before reading why randomness builds order.</p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">Unlock why random halfway jumps draw the Sierpiński triangle?</p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">Iterated Function System</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">Pick any starting point, choose one of the 3 vertices uniformly at random, plot the midpoint, and repeat from the new point.</p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can Random Jumps Break the Shape?</h3>
+                <p style="margin-bottom: 0;">After the first handful of transient jumps, <strong>no</strong> — every subsequent point can only land on the Sierpiński triangle attractor!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p style="margin-bottom: 0;">
+              Jumping halfway toward vertex <span class="mono">V</span> applies the contraction mapping <span class="mono">T(p) = (p + V) / 2</span>. The three mappings shrink the entire triangle into three half-sized sub-triangles occupying the top, bottom-left, and bottom-right — leaving the central upside-down triangle completely unreachable. Repeating this at every scale creates the <strong>Sierpiński triangle</strong>, a fractal of dimension <span class="mono">log 3 / log 2 ≈ 1.585</span>.
+            </p>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Fractal Contraction</h3>
+                <span class="badge badge--navy" id="cg-step-counter">Step 1 of 3</span>
+              </div>
+            </div>
+            <div class="step-box">
+              <div id="cg-step-visual"></div>
+              <p id="cg-step-text" style="margin-bottom: 0; margin-top: var(--space-3);"></p>
+            </div>
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="cg-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="cg-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="cg-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              <strong>Iterated Function Systems (IFS)</strong> are used in <strong>fractal image compression</strong>, procedural computer graphics (ferns, coastlines, clouds), and compact broadband <strong>Sierpiński fractal antennas</strong> inside mobile devices.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="../../shared/js/stepper.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

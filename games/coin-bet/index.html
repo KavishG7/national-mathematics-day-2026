@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin Bet (Penney) · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Non-Transitive Probability</span>
+          </div>
+          <h1 id="game-title">Coin Bet (Penney)</h1>
+          <p class="game-hero__challenge">
+            Pick any 3-flip pattern of Heads and Tails — why does going second let the laptop win almost every time?
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <div class="hero-coins">
+            <div class="hero-coin hero-coin--heads">H</div>
+            <div class="hero-coin">T</div>
+            <div class="hero-coin hero-coin--heads">H</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button type="button" class="game-tab" id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button type="button" class="game-tab" id="tab-secret" role="tab" aria-selected="false" aria-controls="panel-secret">
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Choose a 3-letter sequence of Heads (<span class="mono">H</span>) and Tails (<span class="mono">T</span>), such as <span class="mono">HHH</span>.</li>
+            <li>The laptop then picks its own 3-letter sequence, and a fair coin is flipped until one sequence appears.</li>
+            <li>Test one live race or flip 10,000 games!</li>
+          </ol>
+        </div>
+
+        <div class="play-stage">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="cb-input">Your 3-flip sequence (H / T)</label>
+              <input class="text-input" id="cb-input" maxlength="3" autocomplete="off" placeholder="e.g. HHH" style="text-transform: uppercase;">
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-primary" id="cb-sim-btn">Flip 10,000 games</button>
+              <button type="button" class="btn btn-secondary" id="cb-single-btn">Flip 1 live race</button>
+              <button type="button" class="btn btn-outline" id="cb-reset-btn">Play again</button>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Quick pattern presets">
+            <button type="button" class="preset-btn" data-pattern="HHH">HHH</button>
+            <button type="button" class="preset-btn" data-pattern="HHT">HHT</button>
+            <button type="button" class="preset-btn" data-pattern="HTH">HTH</button>
+            <button type="button" class="preset-btn" data-pattern="HTT">HTT</button>
+            <button type="button" class="preset-btn" data-pattern="THH">THH</button>
+            <button type="button" class="preset-btn" data-pattern="THT">THT</button>
+            <button type="button" class="preset-btn" data-pattern="TTH">TTH</button>
+            <button type="button" class="preset-btn" data-pattern="TTT">TTT</button>
+          </div>
+
+          <div class="result-box" id="cb-result" aria-live="polite" hidden></div>
+          <div class="flip-stream" id="cb-stream" aria-label="Coin flips" hidden></div>
+          <div class="error-msg" id="cb-error" role="alert" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">Try different 3-flip patterns against 10,000 coin tosses before revealing Penney's counter-strategy.</p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">Unlock why going second guarantees at least a 2/3 win rate?</p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">Penney's Game (1969)</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">Player 1 chooses any 3-flip pattern <span class="mono">ABC</span>. Player 2 sees it and chooses a different 3-flip pattern, then a fair coin is tossed repeatedly until one pattern appears.</p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can Player 1 Win?</h3>
+                <p style="margin-bottom: 0;">No pattern is safe when going first! Regardless of what you pick, Player 2 can always choose a counter-pattern with win odds between <strong>66.7% and 87.5%</strong>. Even more amazingly, the best choice forms a rock-paper-scissors cycle: <span class="mono">TTH &lt; HTT &lt; HHT &lt; THH &lt; TTH</span>!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p>
+              If Player 1 picks <span class="mono">ABC</span>, the laptop picks <span class="mono">not(B)AB</span> (the opposite of the middle coin, followed by Player 1's first two coins). By overlapping its ending <span class="mono">AB</span> with the start of Player 1's <span class="mono">ABC</span>, the laptop intercepts almost every path that leads to <span class="mono">ABC</span> one toss earlier!
+            </p>
+            <table class="secret-table" aria-label="Exact Penney's Game winning probabilities">
+              <thead>
+                <tr><th>Your Pick</th><th>Laptop's Counter</th><th>Laptop Win Odds</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">HHH</td><td class="mono">THH</td><td class="mono">7/8 (87.5%)</td></tr>
+                <tr><td class="mono">HHT</td><td class="mono">THH</td><td class="mono">3/4 (75.0%)</td></tr>
+                <tr><td class="mono">HTH</td><td class="mono">HHT</td><td class="mono">2/3 (66.7%)</td></tr>
+                <tr><td class="mono">HTT</td><td class="mono">HHT</td><td class="mono">2/3 (66.7%)</td></tr>
+                <tr><td class="mono">THH</td><td class="mono">TTH</td><td class="mono">2/3 (66.7%)</td></tr>
+                <tr><td class="mono">THT</td><td class="mono">TTH</td><td class="mono">2/3 (66.7%)</td></tr>
+                <tr><td class="mono">TTH</td><td class="mono">HTT</td><td class="mono">3/4 (75.0%)</td></tr>
+                <tr><td class="mono">TTT</td><td class="mono">HTT</td><td class="mono">7/8 (87.5%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Interception (HHH vs THH)</h3>
+                <span class="badge badge--navy" id="cb-step-counter">Step 1 of 3</span>
+              </div>
+            </div>
+            <div class="step-box">
+              <div id="cb-step-visual"></div>
+              <p id="cb-step-text" style="margin-bottom: 0; margin-top: var(--space-3);"></p>
+            </div>
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="cb-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="cb-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="cb-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              Overlapping-pattern waiting times are modeled with <strong>Markov chains</strong> and <strong>Conway's leading-number algorithm</strong> — used in DNA motif scanning, network packet inspection, and non-transitive ranking analysis.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="../../shared/js/stepper.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

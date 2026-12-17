@@ -1,0 +1,129 @@
+/* Monty Hall · Specific Styles */
+.hero-doors {
+  display: flex;
+  gap: 10px;
+}
+
+.hero-door {
+  width: 52px;
+  height: 78px;
+  border-radius: 10px 10px 4px 4px;
+  border: 2px solid var(--color-secondary-dark);
+  background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.hero-door--open {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.doors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+
+.door-btn {
+  min-height: 170px;
+  border-radius: var(--radius);
+  border: 2.5px solid var(--color-secondary);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+  color: var(--color-secondary-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background var(--duration-base) var(--ease-out);
+}
+
+.door-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.door-btn--picked {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.door-btn--empty {
+  background: var(--color-bg-alt);
+  border-style: dashed;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.door-btn--prize {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.door-btn__icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.door-btn__label {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.door-btn__sub {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.tally-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.tally-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.tally-card__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+@media (max-width: 720px) {
+  .doors-grid {
+    gap: var(--space-2);
+  }
+
+  .door-btn {
+    min-height: 136px;
+    padding: var(--space-2);
+  }
+
+  .tally-grid {
+    grid-template-columns: 1fr;
+  }
+}

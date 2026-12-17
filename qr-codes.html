@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printable QR Codes · National Mathematics Day 2026 · SESTECH</title>
+  <link rel="stylesheet" href="shared/css/fonts.css">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <link rel="stylesheet" href="shared/css/shell.css">
+  <style>
+    .qr-controls {
+      margin-bottom: var(--space-5);
+      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+    }
+
+    .qr-controls__row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      margin-top: var(--space-4);
+    }
+
+    .qr-url-input {
+      flex: 1 1 300px;
+      min-height: 46px;
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+    }
+
+    .qr-url-input:focus {
+      outline: 3px solid var(--color-secondary-soft);
+      border-color: var(--color-secondary);
+    }
+
+    .qr-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .qr-presets .btn {
+      min-height: 38px;
+      padding: 0.45rem 0.9rem;
+      font-size: var(--text-xs);
+    }
+
+    .qr-master-card {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: center;
+      margin-bottom: var(--space-6);
+      border: 2px solid var(--color-primary);
+    }
+
+    .qr-master-card__code {
+      width: 240px;
+      height: 240px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .qr-master-card__code svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: var(--space-5);
+    }
+
+    .qr-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: var(--space-5);
+      gap: var(--space-3);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .qr-card__header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .qr-card__num {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-primary);
+      background: var(--color-primary-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .qr-card__title {
+      font-size: var(--text-lg);
+      margin: 0;
+    }
+
+    .qr-card__box {
+      width: 196px;
+      height: 196px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .qr-card__box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-card__url {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      word-break: break-all;
+      margin: 0;
+    }
+
+    .qr-card__actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .qr-card__actions .btn {
+      min-height: 36px;
+      padding: 0.4rem 0.85rem;
+      font-size: var(--text-xs);
+    }
+
+    @media (max-width: 680px) {
+      .qr-master-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .qr-master-card__code {
+        margin: 0 auto;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .site-header__nav,
+      .qr-controls,
+      .qr-card__actions,
+      .qr-master-card__actions,
+      .site-footer {
+        display: none !important;
+      }
+      .site-main {
+        padding-block: 0.5rem;
+      }
+      .card {
+        box-shadow: none;
+        border-color: #cccccc;
+      }
+      .qr-master-card {
+        grid-template-columns: 190px 1fr;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        break-inside: avoid;
+      }
+      .qr-master-card__code {
+        width: 190px;
+        height: 190px;
+      }
+      .qr-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+      }
+      .qr-card {
+        padding: 0.75rem;
+        gap: 0.4rem;
+      }
+      .qr-card__box {
+        width: 150px;
+        height: 150px;
+        padding: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card qr-controls" aria-labelledby="qr-page-title">
+        <span class="badge badge--navy" style="margin-bottom: var(--space-3);">Stall Print &amp; Poster QR Generator</span>
+        <h1 id="qr-page-title">QR Codes for All 14 Games</h1>
+        <p class="muted" style="max-width: 60ch; margin-bottom: 0;">
+          Print this page for stall tables, or download individual SVG/PNG QR codes. Switch the base URL below if you are serving locally over stall Wi-Fi.
+        </p>
+
+        <div class="qr-controls__row">
+          <input
+            type="url"
+            id="base-url-input"
+            class="qr-url-input"
+            aria-label="Base hosting URL"
+            placeholder="https://kavish7715.github.io/national-mathematics-day-2026/"
+          >
+          <button type="button" class="btn btn-primary" id="print-btn">Print All QR Cards</button>
+        </div>
+
+        <div class="qr-presets">
+          <button type="button" class="btn btn-outline" id="preset-github">Use GitHub Pages URL</button>
+          <button type="button" class="btn btn-outline" id="preset-current">Use Current Page URL</button>
+          <button type="button" class="btn btn-outline" id="preset-local-hint">Example Local Wi-Fi URL</button>
+        </div>
+      </section>
+
+      <section class="card qr-master-card" aria-labelledby="master-qr-title">
+        <div class="qr-master-card__code" id="master-qr-svg"></div>
+        <div>
+          <span class="badge badge--navy" style="margin-bottom: var(--space-2);">Master Stall QR Code</span>
+          <h2 id="master-qr-title" style="margin-bottom: var(--space-2);">All 14 Maths Magic Games</h2>
+          <p class="muted" style="margin-bottom: var(--space-3);">
+            Visitors scan this single QR code to browse and play every National Mathematics Day 2026 game on their phone.
+          </p>
+          <p class="qr-card__url" id="master-qr-url" style="margin-bottom: var(--space-4);"></p>
+          <div class="qr-master-card__actions" style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="master-dl-png">Download PNG</button>
+            <button type="button" class="btn btn-outline" id="master-dl-svg">Download SVG</button>
+            <a class="btn btn-outline" href="index.html">Open Hub</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="qr-grid" id="qr-grid" aria-label="Individual game QR codes"></section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="shared/js/shell.js"></script>
+  <script src="shared/js/games-catalog.js"></script>
+  <script src="shared/js/qrcode.js"></script>
+  <script src="shared/js/qr-render.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      window.MathsDayShell.mountShell({ rootPath: '.', isQrPage: true });
+
+      var catalog = window.MathsDayCatalog;
+      var qrHelper = window.MathsDayQr;
+
+      var baseInput = document.getElementById('base-url-input');
+      var masterSvg = document.getElementById('master-qr-svg');
+      var masterUrlEl = document.getElementById('master-qr-url');
+      var gridEl = document.getElementById('qr-grid');
+
+      function getInitialBaseUrl() {
+        var params = new URLSearchParams(window.location.search || '');
+        var paramBase = params.get('base');
+        if (paramBase) {
+          return qrHelper.normalizeBaseUrl(paramBase);
+        }
+        return qrHelper.detectCurrentBaseUrl() || catalog.GITHUB_PAGES_URL;
+      }
+
+      function renderAll(rawBase) {
+        var base = qrHelper.normalizeBaseUrl(rawBase) || catalog.GITHUB_PAGES_URL;
+        masterSvg.innerHTML = qrHelper.buildQrSvgString(base);
+        masterUrlEl.textContent = base;
+
+        gridEl.innerHTML = catalog.GAMES.map(function (g) {
+          var url = base + 'games/' + g.slug + '/';
+          return (
+            '<article class="card qr-card">' +
+              '<div class="qr-card__header">' +
+                '<span class="qr-card__num">#' + g.number + '</span>' +
+                '<span class="badge badge--navy">' + qrHelper.escapeHtml(g.topic) + '</span>' +
+              '</div>' +
+              '<h3 class="qr-card__title">' + qrHelper.escapeHtml(g.title) + '</h3>' +
+              '<div class="qr-card__box">' + qrHelper.buildQrSvgString(url) + '</div>' +
+              '<p class="qr-card__url">' + qrHelper.escapeHtml(url) + '</p>' +
+              '<div class="qr-card__actions">' +
+                '<button type="button" class="btn btn-secondary" data-dl-png="' + g.slug + '">PNG</button>' +
+                '<button type="button" class="btn btn-outline" data-dl-svg="' + g.slug + '">SVG</button>' +
+                '<a class="btn btn-outline" href="games/' + g.slug + '/index.html">Play</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      var initialBase = getInitialBaseUrl();
+      baseInput.value = initialBase;
+      renderAll(initialBase);
+
+      baseInput.addEventListener('input', function () {
+        renderAll(baseInput.value);
+      });
+
+      document.getElementById('print-btn').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('preset-github').addEventListener('click', function () {
+        baseInput.value = catalog.GITHUB_PAGES_URL;
+        renderAll(baseInput.value);
+      });
+
+      document.getElementById('preset-current').addEventListener('click', function () {
+        var current = qrHelper.detectCurrentBaseUrl() || catalog.GITHUB_PAGES_URL;
+        baseInput.value = current;
+        renderAll(current);
+      });
+
+      document.getElementById('preset-local-hint').addEventListener('click', function () {
+        baseInput.value = 'http://192.168.1.10:8080/';
+        renderAll(baseInput.value);
+        baseInput.focus();
+        baseInput.select();
+      });
+
+      document.getElementById('master-dl-png').addEventListener('click', function () {
+        var base = qrHelper.normalizeBaseUrl(baseInput.value) || catalog.GITHUB_PAGES_URL;
+        qrHelper.downloadQrPng(base, '00-all-games-hub-qr.png', 800);
+      });
+
+      document.getElementById('master-dl-svg').addEventListener('click', function () {
+        var base = qrHelper.normalizeBaseUrl(baseInput.value) || catalog.GITHUB_PAGES_URL;
+        qrHelper.downloadQrSvg(base, '00-all-games-hub-qr.svg');
+      });
+
+      gridEl.addEventListener('click', function (e) {
+        var pngBtn = e.target.closest('[data-dl-png]');
+        var svgBtn = e.target.closest('[data-dl-svg]');
+        var base = qrHelper.normalizeBaseUrl(baseInput.value) || catalog.GITHUB_PAGES_URL;
+        if (pngBtn) {
+          var slug = pngBtn.getAttribute('data-dl-png');
+          var game = catalog.GAMES.find(function (g) { return g.slug === slug; });
+          if (game) {
+            qrHelper.downloadQrPng(base + 'games/' + game.slug + '/', game.number + '-' + game.slug + '-qr.png', 700);
+          }
+        } else if (svgBtn) {
+          var svgSlug = svgBtn.getAttribute('data-dl-svg');
+          var svgGame = catalog.GAMES.find(function (g) { return g.slug === svgSlug; });
+          if (svgGame) {
+            qrHelper.downloadQrSvg(base + 'games/' + svgGame.slug + '/', svgGame.number + '-' + svgGame.slug + '-qr.svg');
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

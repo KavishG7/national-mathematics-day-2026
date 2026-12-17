@@ -1,0 +1,61 @@
+/* Interstellar Time · Specific Styles */
+.hero-clocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hero-clock {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+
+.hero-clock__val {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.hero-clock__val--earth {
+  color: var(--color-primary);
+}
+
+.twin-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.twin-card {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.twin-card--earth {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.twin-card__age {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  color: var(--color-secondary-dark);
+}
+
+.twin-card--earth .twin-card__age {
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 720px) {
+  .twin-cards {
+    grid-template-columns: 1fr;
+  }
+}

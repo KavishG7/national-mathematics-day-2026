@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>21 Cards · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/css/fonts.css">
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/shell.css">
+  <link rel="stylesheet" href="../../shared/css/game.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="card game-hero" aria-labelledby="game-title">
+        <div>
+          <div class="game-hero__eyebrow">
+            <span class="badge badge--navy">Base-3 Positioning</span>
+          </div>
+          <h1 id="game-title">21 Cards</h1>
+          <p class="game-hero__challenge">
+            Silently pick 1 of 21 cards — point to its column three times and the laptop finds it.
+          </p>
+          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+        </div>
+
+        <div class="game-hero__visual" aria-hidden="true">
+          <div class="hero-21">
+            <div class="hero-21-col"><div class="hero-21-chip">A♣</div><div class="hero-21-chip">7♥</div></div>
+            <div class="hero-21-col"><div class="hero-21-chip hero-21-chip--accent">Q♠</div><div class="hero-21-chip">4♦</div></div>
+            <div class="hero-21-col"><div class="hero-21-chip">9♠</div><div class="hero-21-chip">2♥</div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="Game views">
+        <button type="button" class="game-tab" id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+        <button type="button" class="game-tab" id="tab-secret" role="tab" aria-selected="false" aria-controls="panel-secret">
+          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
+          <span>Learn the secret</span>
+        </button>
+      </div>
+
+      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+        <div class="rules-strip" aria-label="Rules">
+          <ol class="rules-strip__list">
+            <li>Silently choose any one card from the 21 dealt across 3 columns.</li>
+            <li>Click the button under the column containing your card, three deals in a row.</li>
+            <li>On the fourth step, the laptop reveals your exact card!</li>
+          </ol>
+        </div>
+
+        <div class="stage-bar">
+          <span class="badge badge--navy" id="c21-round-badge">Deal 1 of 3</span>
+          <button type="button" class="btn btn-outline" id="c21-reset-btn">New cards</button>
+        </div>
+
+        <p id="c21-prompt" style="font-weight: 600;" aria-live="polite"></p>
+
+        <div class="play-stage">
+          <div class="cols-grid" id="c21-cols"></div>
+          <div id="c21-reveal" aria-live="polite" hidden></div>
+        </div>
+      </section>
+
+      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
+        <div class="card secret-gate-card" id="secret-locked">
+          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
+          <h2>The Secret Is Locked</h2>
+          <p class="secret-gate-card__desc">Play a round first and watch the 21 cards deal before uncovering the position invariant.</p>
+          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
+        </div>
+
+        <div class="card secret-gate-card" id="secret-confirm" hidden>
+          <div class="secret-confirm">
+            <h2>Are you sure?</h2>
+            <p class="muted" style="margin-bottom: 0;">Unlock why the chosen card always lands 11th?</p>
+            <div class="secret-confirm__actions">
+              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
+              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="secret-unlocked" hidden>
+          <div class="card secret-section">
+            <div class="secret-header">
+              <div>
+                <span class="badge badge--maroon">Gergonne's 21-Card Trick</span>
+                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
+              </div>
+              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
+            </div>
+            <div class="secret-grid" style="margin-bottom: 0;">
+              <div class="card card--alt">
+                <h3>How to Play</h3>
+                <p style="margin-bottom: 0;">Deal 21 cards row-by-row into 3 columns. Whenever the spectator points to a column, pick up the 3 columns placing theirs <strong>in the middle</strong>, then deal again.</p>
+              </div>
+              <div class="card card--alt">
+                <h3>Can You Beat It?</h3>
+                <p style="margin-bottom: 0;">No — as long as you point to the true column each time, the trick lands on the <strong>11th card</strong> 100% of the time.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card secret-section">
+            <h3>The Logic &amp; Mathematics</h3>
+            <p style="margin-bottom: 0;">
+              Because <span class="mono">3³ = 27 &gt; 21</span>, three base-3 choices narrow 21 cards down to 1. Gathering a 7-card column into the middle forces your card's index <span class="mono">i ∈ {0..20}</span> through the contraction map <span class="mono">i ↦ 7 + ⌊i / 3⌋</span>. Starting from any <span class="mono">0 ≤ i ≤ 20</span>, applying this map 3 times always converges to the unique fixed point <span class="mono">10</span> (the 11th card)!
+            </p>
+          </div>
+
+          <div class="card secret-section">
+            <div class="stage-bar">
+              <div>
+                <h3 style="margin-bottom: 4px;">Step-by-Step Contraction Walkthrough</h3>
+                <span class="badge badge--navy" id="c21-step-counter">Step 1 of 4</span>
+              </div>
+            </div>
+            <div class="step-box">
+              <div id="c21-step-visual"></div>
+              <p id="c21-step-text" style="margin-bottom: 0;"></p>
+            </div>
+            <div class="stepper-controls">
+              <div class="stage-actions">
+                <button type="button" class="btn btn-outline" id="c21-step-prev">Previous</button>
+                <button type="button" class="btn btn-secondary" id="c21-step-next">Next step</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="c21-step-auto">Auto-play</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Connection</h3>
+            <p style="margin-bottom: 0;">
+              Choosing one of three piles three times is literally encoding a card's position in <strong>base-3 (ternary)</strong> — closely related to <strong>radix sort</strong> and ternary search trees in computer science.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="../../shared/js/animate.js"></script>
+  <script src="../../shared/js/shell.js"></script>
+  <script src="../../shared/js/secret-gate.js"></script>
+  <script src="../../shared/js/stepper.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maths Day Arcade</title>
+<meta name="claude:search" content="An arcade of interactive maths tricks and games for a stall, including card tricks, Nim, a birthday magic square, Monty Hall, a mind reader and the chaos game. Each has a button that explains the mathematics.">
+<style>
+:root{--bg:#eef1f8;--fg:#17204a;--card:#fff;--line:#c5cbe0;--accent:#8a1c5c;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121735;--fg:#eceefa;--card:#1c2349;--line:#3a4374;--accent:#ff9ccc;--on:#22102a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121735;--fg:#eceefa;--card:#1c2349;--line:#3a4374;--accent:#ff9ccc;--on:#22102a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:20px/1.55 Georgia,serif}
+main{max-width:46rem;margin:auto;padding:2rem 1rem}
+h1{font-size:2.4rem;line-height:1.1;margin:0 0 1.2rem}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+button,input{font:inherit;border:2px solid var(--line);border-radius:6px;padding:.45rem .8rem;background:var(--card);color:var(--fg)}
+button{cursor:pointer}
+button[aria-pressed="true"],button.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input{width:100%;max-width:16rem;display:block;margin:.3rem 0 .8rem}
+.big{font-size:2.6rem;color:var(--accent);margin:.8rem 0;font-weight:bold}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.col{display:flex;flex-direction:column;gap:.3rem}
+.pc{background:#fff;color:#111;border:1px solid #999;border-radius:6px;text-align:center;font-size:1.3rem;padding:.15rem}
+.red{color:#b00020}
+details{margin-top:1.5rem;border-top:2px solid var(--line);padding-top:.8rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Maths Day Arcade</h1>
+<nav>
+<button data-t="0" aria-pressed="true">Hidden digit</button>
+<button data-t="1" aria-pressed="false">Lightning sum</button>
+<button data-t="2" aria-pressed="false">Secret card</button>
+<button data-t="3" aria-pressed="false">Five cards</button>
+<button data-t="4" aria-pressed="false">Nim</button>
+</nav>
+
+<section>
+<p>On paper, write any number with 4 or more digits. Shuffle its digits to make a second number. Subtract the smaller from the larger. Circle any digit in the answer except 0, and type the other digits.</p>
+<label>The digits you did not circle<input id="d" inputmode="numeric" autocomplete="off"></label>
+<button class="go" id="dg">Read my mind</button>
+<div class="big" id="dr" aria-live="polite"></div>
+<details><summary>Why does it work?</summary><p>A number and its shuffle have the same digit sum, so both leave the same remainder when divided by 9. Their difference is therefore a multiple of 9, and so is its digit sum. The missing digit is whatever brings your total up to the next multiple of 9.</p></details>
+</section>
+
+<section hidden>
+<p>Choose two numbers. Each new term is the sum of the two before it, up to ten terms. Race the laptop to add all ten.</p>
+<label>First number<input id="a" type="number"></label>
+<label>Second number<input id="b" type="number"></label>
+<button class="go" id="sg">Start the race</button>
+<p id="st"></p>
+<div class="big" id="sr" aria-live="polite"></div>
+<details><summary>Why does it work?</summary><p>Call your numbers x and y. The ten terms add to 55x + 88y. The seventh term is 5x + 8y. So the total is always 11 times the seventh term.</p></details>
+</section>
+
+<section hidden>
+<p id="cm" aria-live="polite"></p>
+<div class="cols" id="cg"></div>
+<div class="big" id="cr"></div>
+<button id="cn">New cards</button>
+<details><summary>Why does it work?</summary><p>Each time, your column is gathered between the other two, which pushes your card towards the middle. After three deals it must be the 11th of the 21 cards.</p></details>
+</section>
+<section hidden>
+<p id="fm" aria-live="polite"></p>
+<div id="fw"><div id="fp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(3.2rem,1fr));gap:.3rem"></div></div>
+<div id="fs" style="display:flex;gap:.6rem;flex-wrap:wrap;font-size:1.6rem"></div>
+<div class="big" id="fr" aria-live="polite"></div>
+<p><button class="go" id="fv">Reveal the hidden card</button> <button id="fx">Random five</button> <button id="fn">Start again</button></p>
+<details><summary>Why does it work?</summary><p>Five cards and four suits mean two share a suit. The first card shown gives that suit and a starting rank. The order of the other three gives a number from 1 to 6 to count forward, going from King back to Ace.</p></details>
+</section>
+<section hidden>
+<p>Take as many stones as you like from one row. Whoever takes the last stone wins. Click a stone to take it and every stone to its right.</p>
+<div id="ng"></div>
+<p id="nm" aria-live="polite"></p>
+<p><button class="go" id="nn">New game, I start</button> <button id="nl">New game, laptop starts</button></p>
+<details><summary>Show the laptop's secret</summary><p>It writes each row's size in binary. If any column has an odd number of 1s, it makes a move that leaves every column even. You can't keep every column even after your turn, so it can always do this again.</p><pre id="nb"></pre></details>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav button')],secs=[...document.querySelectorAll('section')];
+tabs.forEach((t,i)=>t.onclick=()=>secs.forEach((s,j)=>{s.hidden=i!==j;tabs[j].setAttribute('aria-pressed',i===j)}));
+
+$('dg').onclick=()=>{
+  const v=$('d').value.replace(/[\s,]/g,'');
+  if(!/^\d{2,}$/.test(v)){$('dr').textContent='Type at least two digits.';return}
+  const s=[...v].reduce((n,c)=>n+ +c,0);
+  $('dr').textContent='You circled '+((9-s%9)%9||9);
+};
+
+$('sg').onclick=()=>{
+  if($('a').value===''||$('b').value===''){$('sr').textContent='Enter both numbers.';return}
+  const t=[Number($('a').value),Number($('b').value)];
+  while(t.length<10)t.push(t[t.length-1]+t[t.length-2]);
+  $('st').textContent=t.join(', ');
+  $('sr').textContent='Total: '+11*t[6];
+};
+
+let cards,round;
+function deal(){
+  $('cg').textContent='';
+  if(round===3){$('cm').textContent='Your card is';$('cr').textContent=cards[10];return}
+  $('cm').textContent=(round?'Find your card again':'Silently pick one card and remember it')+'. Then press its column. Deal '+(round+1)+' of 3.';
+  for(let c=0;c<3;c++){
+    const col=document.createElement('div');col.className='col';
+    cards.filter((_,i)=>i%3===c).forEach(k=>{
+      const e=document.createElement('div');
+      e.className='pc'+(/[♥♦]/.test(k)?' red':'');e.textContent=k;col.append(e);
+    });
+    const b=document.createElement('button');b.textContent='Column '+(c+1);
+    b.onclick=()=>{
+      const g=[0,1,2].map(n=>cards.filter((_,i)=>i%3===n));
+      const o=[0,1,2].filter(n=>n!==c);
+      cards=[...g[o[0]],...g[c],...g[o[1]]];round++;deal();
+    };
+    col.append(b);$('cg').append(col);
+  }
+}
+function start(){
+  const deck=[];
+  for(const s of '♠♥♣♦')for(const r of ['A',2,3,4,5,6,7,8,9,10,'J','Q','K'])deck.push(r+s);
+  for(let i=51;i;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  cards=deck.slice(0,21);round=0;$('cr').textContent='';deal();
+}
+$('cn').onclick=start;start();
+
+const name=c=>['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][c>>2]+'♣♦♥♠'[c%4];
+const face=(c,tag)=>{const e=document.createElement(tag);e.className='pc'+(c%4===1||c%4===2?' red':'');e.textContent=name(c);return e};
+let hand=[],secret=null;
+function fReset(){
+  hand=[];secret=null;$('fw').hidden=false;$('fv').hidden=true;$('fs').textContent='';$('fr').textContent='';
+  $('fm').textContent='Magician, look away. Visitor, pick any five cards.';
+  $('fp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));
+}
+function fShow(){
+  let first,k;
+  for(const x of hand)for(const y of hand){
+    const d=((y>>2)-(x>>2)+13)%13;
+    if(secret===null&&x!==y&&x%4===y%4&&d>=1&&d<=6){first=x;secret=y;k=d}
+  }
+  const rest=hand.filter(c=>c!==first&&c!==secret).sort((p,q)=>p-q);
+  const order=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][k-1];
+  [first,...order.map(i=>rest[i])].forEach(c=>{const e=face(c,'div');e.style.padding='.6rem 1rem';$('fs').append(e)});
+  $('fw').hidden=true;$('fv').hidden=false;
+  $('fm').textContent='Call the magician back to name the fifth card.';
+}
+for(let c=0;c<52;c++){
+  const b=face((c%13)*4+Math.floor(c/13),'button'),id=(c%13)*4+Math.floor(c/13);
+  b.onclick=()=>{
+    const on=!hand.includes(id);
+    hand=on?[...hand,id]:hand.filter(h=>h!==id);
+    b.setAttribute('aria-pressed',on);
+    if(hand.length===5)fShow();
+  };
+  $('fp').append(b);
+}
+$('fx').onclick=()=>{
+  fReset();
+  while(hand.length<5){const c=Math.floor(Math.random()*52);if(!hand.includes(c))hand.push(c)}
+  fShow();
+};
+$('fv').onclick=()=>{$('fr').textContent=name(secret)};
+$('fn').onclick=fReset;
+fReset();
+
+let piles,busy,timer;
+function nDraw(){
+  $('ng').textContent='';
+  piles.forEach((n,r)=>{
+    const row=document.createElement('p');
+    row.style.cssText='display:flex;gap:.4rem;flex-wrap:wrap;min-height:2.8rem';
+    for(let i=0;i<n;i++){
+      const b=document.createElement('button');b.textContent='●';
+      b.setAttribute('aria-label','Row '+(r+1)+', take '+(n-i));
+      b.onclick=()=>{
+        if(busy)return;
+        piles[r]=i;nDraw();
+        if(piles.every(p=>!p)){$('nm').textContent='You win! You beat the maths.';return}
+        nTurn();
+      };
+      row.append(b);
+    }
+    $('ng').append(row);
+  });
+  $('nb').textContent=piles.map(p=>p.toString(2).padStart(3,'0')+'  ('+p+')').join('\n');
+}
+function nTurn(){
+  busy=true;$('nm').textContent='Laptop is thinking…';
+  timer=setTimeout(()=>{
+    const x=piles[0]^piles[1]^piles[2];
+    let r=piles.findIndex(p=>(p^x)<p),to;
+    if(r>=0)to=piles[r]^x;else{r=piles.indexOf(Math.max(...piles));to=piles[r]-1}
+    const took=piles[r]-to;piles[r]=to;busy=false;nDraw();
+    $('nm').textContent='Laptop took '+took+' from row '+(r+1)+(piles.every(p=>!p)?' and wins.':'. Your turn.');
+  },700);
+}
+function nNew(laptop){
+  clearTimeout(timer);piles=[3,5,7];busy=false;nDraw();$('nm').textContent='Your turn.';
+  if(laptop)nTurn();
+}
+$('nn').onclick=()=>nNew(false);
+$('nl').onclick=()=>nNew(true);
+nNew(false);
+
+function add(label,html,why){
+  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',false);document.querySelector('nav').append(b);
+  const s=document.createElement('section');s.hidden=true;s.innerHTML=html+'<details><summary>Why does it work?</summary><p>'+why+'</p></details>';document.querySelector('main').append(s);
+}
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,t)=>{$(id).textContent=t};
+
+add('Birthday square','<p>Enter your birth date.</p><input id=md type=date><div id=mg style=display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;text-align:center></div><div class=big id=mt></div>','The extra and missing amounts cancel in every row, column and diagonal. Early months can give zero or negative numbers.');
+$('md').oninput=()=>{
+  const v=$('md').value;if(!v)return;
+  const [y,b,a]=v.split('-').map(Number),c=Math.floor(y/100),d=y%100;
+  $('mg').textContent='';
+  [a,b,c,d,d+1,c-1,b-3,a+3,b-2,a+2,d+2,c-2,c+1,d-1,a+1,b-1].forEach(n=>{const e=document.createElement('div');e.className='pc';e.textContent=n;$('mg').append(e)});
+  say('mt','Magic total: '+(a+b+c+d));
+};
+
+add('Mind reader','<p>Press F or J (or tap) as randomly as you can. The laptop guesses each one first.</p><button id=kf>F</button> <button id=kj>J</button> <button id=kr>Reset</button><div class=big id=ks></div>','People are poor at being random. The laptop remembers what usually followed your last four presses.');
+let memo={},past='',hit=0,all=0;
+function press(k){
+  const key=past.slice(-4),m=memo[key]||(memo[key]={F:0,J:0});
+  const g=m.F===m.J?'FJ'[rnd(2)]:m.F>m.J?'F':'J';
+  if(g===k)hit++;all++;m[k]++;past+=k;
+  say('ks','Guessed '+hit+' of '+all+' ('+Math.round(100*hit/all)+'%)');
+}
+$('kf').onclick=()=>press('F');$('kj').onclick=()=>press('J');
+$('kr').onclick=()=>{memo={};past='';hit=all=0;say('ks','')};
+onkeydown=e=>{const k=e.key.toUpperCase();if((k==='F'||k==='J')&&!$('kf').closest('section').hidden)press(k)};
+
+add('6174','<p>Type four digits, not all the same.</p><input id=ki inputmode=numeric maxlength=4><button class=go id=kg>Go</button><pre id=ko></pre>','Every such number reaches 6174 within seven steps. D. R. Kaprekar discovered this.');
+$('kg').onclick=()=>{
+  let v=$('ki').value;
+  if(!/^\d{4}$/.test(v)||new Set(v).size<2){say('ko','Use four digits, not all the same.');return}
+  const out=[];
+  do{const s=[...v].sort().join(''),h=[...s].reverse().join('');v=String(h-s).padStart(4,'0');out.push(h+' - '+s+' = '+v)}while(v!=='6174');
+  say('ko',out.join('\n'));
+};
+
+add('Monty Hall','<p id=hm></p><div id=hd></div><p id=ht></p><button id=hn>Play again</button>','Your first pick is right 1 time in 3, so switching wins the other 2 times in 3.');
+let car,pick,open,over,tally={stay:[0,0],switch:[0,0]};
+function monty(){
+  $('hd').textContent='';
+  [0,1,2].forEach(i=>{
+    const b=document.createElement('button');b.style.margin='.2rem';
+    b.textContent=over&&i===car?'Prize!':i===open?'Empty':'Door '+(i+1);
+    b.setAttribute('aria-pressed',i===pick);
+    b.onclick=()=>{
+      if(over||i===open)return;
+      if(pick===null){pick=i;const o=[0,1,2].filter(d=>d!==i&&d!==car);open=o[rnd(o.length)];say('hm','One door is empty. Click your door to stay, or the other to switch.')}
+      else{const t=tally[i===pick?'stay':'switch'];t[1]++;if(i===car)t[0]++;pick=i;over=true;say('hm',i===car?'You win!':'No prize this time.')}
+      monty();
+    };
+    $('hd').append(b);
+  });
+  say('ht','Stayed: won '+tally.stay.join(' of ')+'. Switched: won '+tally.switch.join(' of ')+'.');
+}
+function hNew(){car=rnd(3);pick=open=null;over=false;say('hm','Pick a door.');monty()}
+$('hn').onclick=hNew;hNew();
+
+add('Coin bet','<p>Type your three flips, such as HHH. The laptop then picks its own.</p><input id=pi maxlength=3><button class=go id=pg>Flip 10,000 games</button><p id=po></p>','Choosing second lets the laptop pick a pattern that tends to appear just before yours.');
+$('pg').onclick=()=>{
+  const v=$('pi').value.toUpperCase();
+  if(!/^[HT]{3}$/.test(v)){say('po','Type three letters, H or T.');return}
+  const me=(v[1]==='H'?'T':'H')+v.slice(0,2);let w=0;
+  for(let i=0;i<10000;i++){let s='';for(;;){s=(s+'HT'[rnd(2)]).slice(-3);if(s===me){w++;break}if(s===v)break}}
+  say('po','Laptop picks '+me+' and won '+(w/100).toFixed(1)+'% of games.');
+};
+
+add('Flipped card','<p id=gm></p><div id=gg style=display:grid;gap:.3rem;max-width:20rem></div><p><button class=go id=gb></button></p>','The extra squares make every row and column hold an even number of dark ones. One flip makes one row and one column odd.');
+let grid,phase;
+function gDraw(){
+  const n=phase?6:5;$('gg').style.gridTemplateColumns='repeat('+n+',1fr)';$('gg').textContent='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const b=document.createElement('button');b.textContent=grid[r][c]?'■':'□';
+    b.onclick=()=>{if(phase===2)return;grid[r][c]^=1;gDraw()};
+    if(phase===2&&grid[r].reduce((x,y)=>x^y)&&grid.reduce((x,row)=>x^row[c],0))b.setAttribute('aria-pressed',true);
+    $('gg').append(b);
+  }
+  say('gm',['Visitor: click squares to make any pattern.','Magician looks away. Visitor flips ONE square.','There it is.'][phase]);
+  say('gb',['Add extra squares','Reveal','Start again'][phase]);
+}
+function gNew(){grid=Array.from({length:6},()=>Array(6).fill(0));phase=0;gDraw()}
+$('gb').onclick=()=>{
+  if(phase===2)return gNew();
+  if(!phase){for(let r=0;r<5;r++)grid[r][5]=grid[r].reduce((x,y)=>x^y);grid[5]=grid[0].map((_,c)=>grid.slice(0,5).reduce((x,row)=>x^row[c],0))}
+  phase++;gDraw();
+};
+gNew();
+
+add('Cube root','<p>Name the number that was cubed before the laptop reveals it.</p><div class=big id=cq></div><button class=go id=cv>Reveal</button> <button id=cx>Next</button>','The last digit of the cube fixes the last digit of the root. The thousands fix the first digit.');
+let root;
+$('cx').onclick=()=>{root=11+rnd(89);say('cq',root**3)};
+$('cv').onclick=()=>say('cq',root**3+' = '+root+'³');
+$('cx').onclick();
+
+add('Interstellar','<label>Your age<input id=ia type=number></label><label>Minutes on Miller’s planet<input id=im type=number></label><button class=go id=ig>Return to Earth</button><p id=io></p>','In the film, one hour there equals seven years on Earth.');
+$('ig').onclick=()=>{
+  const a=+$('ia').value,m=+$('im').value;
+  if(!(a>0&&m>0))return say('io','Enter your age and the minutes.');
+  const gone=m/60*7;
+  say('io','You are still about '+a+'. A friend your age is now '+(a+gone).toFixed(1)+'.');
+};
+
+add('Chaos game','<p>Jump halfway to a random corner, again and again. What shape appears?</p><button class=go id=xg>Add 3,000 dots</button><canvas id=xc width=600 height=520 style=max-width:100%></canvas>','The random jumps can only settle on the Sierpinski triangle.');
+let px=100,py=100;
+$('xg').onclick=()=>{
+  const x=$('xc').getContext('2d');x.fillStyle=getComputedStyle(document.body).color;
+  for(let i=0;i<3000;i++){const [a,b]=[[300,5],[5,515],[595,515]][rnd(3)];px=(px+a)/2;py=(py+b)/2;x.fillRect(px,py,1.5,1.5)}
+};
+
+{const tabs=[...document.querySelectorAll('nav button')],secs=[...document.querySelectorAll('section')];
+tabs.forEach((t,i)=>t.onclick=()=>secs.forEach((s,j)=>{s.hidden=i!==j;tabs[j].setAttribute('aria-pressed',i===j)}));}
+</script>
+</body>
+</html>
