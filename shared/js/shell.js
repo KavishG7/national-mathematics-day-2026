@@ -35,6 +35,7 @@
 
     var headerNavLinks = [];
     if (opts.isHubPage) {
+      headerNavLinks.push('<a class="nav-link" href="' + qrHref + '">QR</a>');
       headerNavLinks.push('<a class="nav-link" href="' + ramanujanHref + '">About 22 Dec · Ramanujan</a>');
     } else if (opts.isQrPage) {
       headerNavLinks.push('<a class="nav-link" href="' + homeHref + '">&larr; All Games</a>');
