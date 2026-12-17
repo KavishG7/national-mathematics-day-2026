@@ -31,8 +31,8 @@ Shared **National Mathematics Day 2026** page: `shared/national-mathematics-day.
 Double-click any `games/<name>/index.html` file to open it directly in Chrome, Edge, or Firefox. All fonts (`shared/fonts/`) and scripts load locally without internet access.
 
 ### Option B: Online Hosting (GitHub Pages)
-- **Live Hub (All 14 Games)**: `https://kavish7715.github.io/national-mathematics-day-2026/`
-- **Printable QR Sheet**: `https://kavish7715.github.io/national-mathematics-day-2026/qr-codes.html`
+- **Live Hub (All 14 Games)**: `https://kavishg7.github.io/national-mathematics-day-2026/`
+- **Printable QR Sheet**: `https://kavishg7.github.io/national-mathematics-day-2026/qr-codes.html`
 - **Standalone QR Files**: `qr-codes/png/` and `qr-codes/svg/` contain pre-generated QR codes for the hub and each individual game. To regenerate them for a custom domain or local Wi-Fi URL:
 
 ```powershell

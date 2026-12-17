@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  var GITHUB_PAGES_URL = 'https://kavish7715.github.io/national-mathematics-day-2026/';
+  var GITHUB_PAGES_URL = 'https://kavishg7.github.io/national-mathematics-day-2026/';
 
   var GAMES_CATALOG = [
     {
