@@ -1,6 +1,6 @@
 # National Mathematics Day 2026 — Games Reference, Logic & "Learn the Secret" Review
 
-This document summarizes the **steps**, **mathematical logic**, and **proofs/reasoning** for all **14 games** built for SESTECH, Gujarat University (National Mathematics Day 2026), based on mathematical literature research and verified against the implemented logic in `games/*/logic.js`.
+This document summarizes the **steps**, **mathematical logic**, and **proofs/reasoning** for all **10 games** built for SESTECH, Gujarat University (National Mathematics Day 2026), based on mathematical literature research and verified against the implemented logic in `games/*/logic.js`.
 
 After each game, a dedicated **Recommendation for "Learn the Secret"** section advises whether to keep the current stall-ready explanation as-is (derived from `reference/maths-magic.html` and our interactive step-by-step walkthroughs) or add specific details for professors and students.
 
@@ -147,93 +147,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 8. Coin Bet (Penney) (`games/coin-bet/`)
-*Invented by Walter Penney in 1969.*
-
-### Steps
-1. Player 1 picks a 3-toss sequence `ABC` of Heads (`H`) and Tails (`T`).
-2. Player 2 (laptop) chooses `not(B) A B` (opposite of Player 1's 2nd toss, followed by Player 1's 1st and 2nd tosses).
-3. Flip a fair coin repeatedly until one 3-toss pattern appears.
-
-### Mathematical Logic & Proof
-- **Markov Chain & Prefix Overlap:** Player 2's pattern ends with `AB`, which overlaps the first two tosses of Player 1's `ABC`. Unless Player 1 hits immediately at the very start or gets an unintercepted suffix, `not(B)AB` appears **one toss before** `ABC` can complete.
-- **Exact Win Probabilities (Player 2 vs Player 1):**
-  - `THH` vs `HHH`: **7/8 (87.5%)**
-  - `HTT` vs `TTT`: **7/8 (87.5%)**
-  - `THH` vs `HHT`: **3/4 (75.0%)**
-  - `HHT` vs `HTT`: **2/3 (66.7%)**
-  - `TTH` vs `THT`: **2/3 (66.7%)** (note: `HTH` vs `THT` is symmetric at `50%`, whereas `TTH` wins `2/3`!)
-  - `HHT` vs `HTH`: **2/3 (66.7%)**
-  - `TTH` vs `THH`: **2/3 (66.7%)**
-  - `HTT` vs `TTH`: **3/4 (75.0%)**
-- **Non-transitivity:** `HHT` beats `HTT`, `HTT` beats `TTH`, `TTH` beats `THH`, and `THH` beats `HHT` — a closed cycle like Rock–Paper–Scissors.
-
-### Recommendation for "Learn the Secret"
-- **Verdict: Worth one small addition.** Our section already explains the `not(B)AB` overlap rule, the `66.7%–87.5%` odds range, and the non-transitive cycle. Adding the compact **8-row odds table** above into "Learn the secret" makes it easy for students to verify why `HHH` loses `87.5%` while `HTH` loses `66.7%`.
-
----
-
-## 9. Monty Hall (`games/monty-hall/`)
-
-### Steps
-1. Behind 3 doors are 1 prize and 2 empty doors (goats).
-2. Visitor picks Door 1.
-3. Host (who knows where the prize is) opens one of the other two doors that is guaranteed to be empty.
-4. Visitor chooses to **Stay** with Door 1 or **Switch** to the other closed door.
-
-### Mathematical Logic & Proof (Bayes' Theorem)
-- Prior probabilities: `P(C₁) = P(C₂) = P(C₃) = 1/3`.
-- Suppose visitor picks Door 1 and host opens empty Door 3 (`M₃`):
-  - `P(M₃ | C₁) = 1/2` (host may open Door 2 or Door 3)
-  - `P(M₃ | C₂) = 1` (host *must* open Door 3)
-  - `P(M₃ | C₃) = 0` (host cannot open the prize door)
-- By Bayes' Theorem:
-  - `P(C₂ | M₃) = (1 · 1/3) / (1/6 + 1/3 + 0) = (1/3) / (1/2) = 2/3`.
-  - `P(C₁ | M₃) = 1/3`.
-- Switching wins **2/3 (66.7%)** of the time; staying wins **1/3 (33.3%)**.
-
-### Recommendation for "Learn the Secret"
-- **Verdict: Optional "Bayes' Theorem" note.** Our current intuitive proof ("right 1/3 initially -> switching wins whenever first pick was wrong = 2/3") is crystal clear for visitors. Adding a compact 3-line Bayes' formula box below it is a great touch for statistics/CS professors without hurting readability.
-
----
-
-## 10. Cube Root (`games/cube-root/`)
-
-### Steps
-1. Given the exact cube of a 2-digit number `11..99` (e.g., `175,616`).
-2. Read the **very last digit** (`6`) to get the root's ones digit (`6`).
-3. Drop the last 3 digits (`175`) and pick the largest integer cube `≤ 175` (`5³ = 125 ≤ 175 < 216 = 6³`) to get the tens digit (`5` -> `56`).
-
-### Mathematical Logic & Proof
-- Expand `(10t + u)³ = 1000t³ + 300t²u + 30tu² + u³`.
-- **Ones digit:** Every term except `u³` is a multiple of `10`, so `(10t + u)³ ≡ u³ (mod 10)`. Because `gcd(3, φ(10)) = gcd(3, 4) = 1`, cubing is a bijection on `{0..9}` mod 10 (`0,1,4,5,6,9` stay fixed; `2↔8`, `3↔7`).
-- **Tens digit:** `1000t³ ≤ (10t + u)³ < 1000(t + 1)³`. Dividing by `1000` (dropping the last 3 digits) guarantees `t³ ≤ ⌊N / 1000⌋ < (t + 1)³`, uniquely identifying `t`.
-
-### Recommendation for "Learn the Secret"
-- **Verdict: Optional 1-line addition.** Adding the explicit binomial expansion `(10t + u)³ = 1000t³ + 300t²u + 30tu² + u³` directly answers *why* we drop the last 3 digits and why only `u³` affects the final digit.
-
----
-
-## 11. Lightning Sum (`games/lightning-sum/`)
-
-### Steps
-1. Visitor picks any two starting numbers `x` and `y`.
-2. Build 10 terms by adding the previous two terms (`tₙ = tₙ₋₁ + tₙ₋₂`).
-3. Multiply the **7th term** by **11** to get the exact total of all 10 terms instantly.
-
-### Mathematical Logic & Proof
-- Express all 10 terms linearly in `x` and `y`:
-  - `t₁ = x`, `t₂ = y`, `t₃ = x+y`, `t₄ = x+2y`, `t₅ = 2x+3y`, `t₆ = 3x+5y`, **`t₇ = 5x+8y`**, `t₈ = 8x+13y`, `t₉ = 13x+21y`, `t₁₀ = 21x+34y`.
-- Sum of `x`-coefficients: `1 + 0 + 1 + 1 + 2 + 3 + 5 + 8 + 13 + 21 = 55`.
-- Sum of `y`-coefficients: `0 + 1 + 1 + 2 + 3 + 5 + 8 + 13 + 21 + 34 = 88`.
-- Total `= 55x + 88y = 11(5x + 8y) = 11 × t₇`.
-
-### Recommendation for "Learn the Secret"
-- **Verdict: Keep as-is.** The current 3-step algebraic walkthrough already displays all 10 symbolic terms and factors out `55x + 88y = 11(5x + 8y)` clearly.
-
----
-
-## 12. 6174 (`games/6174/`)
+## 8. 6174 (`games/6174/`)
 *Discovered by D. R. Kaprekar in 1949.*
 
 ### Steps
@@ -252,7 +166,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 13. Interstellar Time (`games/interstellar-time/`)
+## 9. Interstellar Time (`games/interstellar-time/`)
 *Physics calculated by Kip Thorne for the film Interstellar (2014).*
 
 ### Steps
@@ -269,7 +183,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 14. Chaos Game (`games/chaos-game/`)
+## 10. Chaos Game (`games/chaos-game/`)
 *Formalized via Iterated Function Systems (IFS) by Michael Barnsley (1988).*
 
 ### Steps
@@ -288,11 +202,8 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 ---
 
 ## Overall Editorial Summary
-- **Keep the current structure across all 14 games:** Every game's **Learn the secret** section is deliberately concise for a busy 2-metre exhibition stall and phone QR visitors, while matching the core logic in `reference/maths-magic.html`.
+- **Keep the current structure across all 10 games:** Every game's **Learn the secret** section is deliberately concise for a busy 2-metre exhibition stall and phone QR visitors, while matching the core logic in `reference/maths-magic.html`.
 - **High-value optional upgrades (if you want extra depth for professors):**
-  1. **Coin Bet:** Add the 8-row probability table (`66.7%`–`87.5%`).
-  2. **Monty Hall:** Add the 3-line Bayes' Theorem derivation alongside the intuitive `1/3` vs `2/3` proof.
-  3. **Cube Root:** Add the binomial expansion `(10t + u)³ = 1000t³ + 300t²u + 30tu² + u³`.
-  4. **Interstellar Time:** Mention Kip Thorne's 100M-solar-mass spinning Kerr black hole explanation.
-  5. **Birthday Magic Square:** Mention the 4 corners, center 2×2, and 2×2 quadrants also summing to `139` / `a+b+c+d`.
-  6. **Nim / 21 Cards / Chaos Game:** Add brief historical citations (Bouton 1901, Gergonne 1813, Barnsley & Banach Fixed-Point Theorem).
+  1. **Interstellar Time:** Mention Kip Thorne's 100M-solar-mass spinning Kerr black hole explanation.
+  2. **Birthday Magic Square:** Mention the 4 corners, center 2×2, and 2×2 quadrants also summing to `139` / `a+b+c+d`.
+  3. **Nim / 21 Cards / Chaos Game:** Add brief historical citations (Bouton 1901, Gergonne 1813, Barnsley & Banach Fixed-Point Theorem).

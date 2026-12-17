@@ -60,48 +60,20 @@
     },
     {
       number: '08',
-      slug: 'coin-bet',
-      title: 'Coin Bet (Penney)',
-      topic: 'Non-Transitive Probability',
-      challenge: 'Pick any 3-flip pattern of Heads and Tails — why does going second let the laptop win almost every time?'
-    },
-    {
-      number: '09',
-      slug: 'monty-hall',
-      title: 'Monty Hall',
-      topic: 'Conditional Probability',
-      challenge: 'Three doors, one prize, one revealed empty door — should you stay with your first choice or switch?'
-    },
-    {
-      number: '10',
-      slug: 'cube-root',
-      title: 'Cube Root',
-      topic: 'Mental Calculation',
-      challenge: 'See a 6-digit perfect cube — can you name its 2-digit cube root in seconds?'
-    },
-    {
-      number: '11',
-      slug: 'lightning-sum',
-      title: 'Lightning Sum',
-      topic: 'Algebra & Sequences',
-      challenge: 'Pick two starting numbers, generate ten Fibonacci-style terms — can you add all ten faster than the laptop?'
-    },
-    {
-      number: '12',
       slug: '6174',
       title: '6174',
       topic: 'Number Theory · Kaprekar',
       challenge: 'Pick any four digits (not all the same) — sort, subtract, and watch every number fall into 6174.'
     },
     {
-      number: '13',
+      number: '09',
       slug: 'interstellar-time',
       title: 'Interstellar Time',
       topic: 'Relativity & Proportional Scaling',
       challenge: 'Spend a few minutes near a supermassive black hole — how old is your best friend when you return to Earth?'
     },
     {
-      number: '14',
+      number: '10',
       slug: 'chaos-game',
       title: 'Chaos Game',
       topic: 'Fractals & Dynamical Systems',
