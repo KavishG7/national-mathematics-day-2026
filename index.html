@@ -9,10 +9,11 @@
   <link rel="stylesheet" href="shared/css/shell.css">
   <style>
     .hub-hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
-      gap: var(--space-6);
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+      flex-wrap: wrap;
       background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
       margin-bottom: var(--space-5);
     }
@@ -24,36 +25,28 @@
       margin-top: var(--space-5);
     }
 
-    .hub-hero__qr-card {
+    .hub-hero__stat {
+      text-align: right;
+      padding: var(--space-4) var(--space-5);
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius);
-      padding: var(--space-4);
-      text-align: center;
       box-shadow: var(--shadow-sm);
     }
 
-    .hub-hero__qr-box {
-      width: 170px;
-      height: 170px;
-      margin: 0 auto var(--space-2);
-      padding: 8px;
-      background: #ffffff;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
+    .hub-hero__stat-num {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1;
     }
 
-    .hub-hero__qr-box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .hub-hero__qr-caption {
+    .hub-hero__stat-label {
       font-size: var(--text-xs);
       font-weight: 600;
-      color: var(--color-secondary-dark);
-      margin: 0;
+      color: var(--color-text-muted);
+      margin-top: var(--space-2);
     }
 
     .hub-toolbar {
@@ -140,76 +133,17 @@
 
     .game-card__actions {
       display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
       padding-top: var(--space-2);
       border-top: 1px solid var(--color-border);
     }
 
     .game-card__play {
-      flex: 1 1 auto;
-    }
-
-    .qr-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 36, 64, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-4);
-      z-index: 100;
-    }
-
-    .qr-modal-backdrop[hidden] {
-      display: none;
-    }
-
-    .qr-modal {
       width: 100%;
-      max-width: 400px;
-      text-align: center;
-      position: relative;
-      box-shadow: var(--shadow-lg);
     }
 
-    .qr-modal__svg {
-      width: 240px;
-      height: 240px;
-      margin: var(--space-4) auto;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    .qr-modal__svg svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .qr-modal__url {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--color-text-muted);
-      word-break: break-all;
-      background: var(--color-bg-alt);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-sm);
-      margin-bottom: var(--space-4);
-    }
-
-    .qr-modal__actions {
-      display: flex;
-      gap: var(--space-2);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 760px) {
-      .hub-hero {
-        grid-template-columns: 1fr;
+    @media (max-width: 720px) {
+      .hub-hero__stat {
+        text-align: left;
       }
     }
   </style>
@@ -220,23 +154,21 @@
   <main class="site-main">
     <div class="container">
       <section class="card hub-hero" aria-labelledby="hub-title">
-        <div>
+        <div style="flex: 1 1 360px;">
           <span class="badge badge--navy" style="margin-bottom: var(--space-3);">10 Interactive Maths Exhibits</span>
           <h1 id="hub-title">Maths Magic &amp; Paradoxes</h1>
           <p class="muted" style="max-width: 52ch; margin-bottom: 0;">
-            Explore 10 hands-on mathematical tricks, strategy games, and probability puzzles built by SESTECH, Gujarat University for National Mathematics Day 2026. Pick any game below or scan its QR code to play on your phone.
+            Explore 10 hands-on mathematical tricks, strategy games, and puzzles built by SESTECH, Gujarat University for National Mathematics Day 2026. Pick any game below to play and uncover the maths behind it.
           </p>
           <div class="hub-hero__actions">
             <a class="btn btn-primary" href="#games-list">Browse 10 Games</a>
-            <a class="btn btn-secondary" href="qr-codes.html">Printable QR Codes</a>
             <a class="btn btn-outline" href="shared/national-mathematics-day.html">About Ramanujan</a>
           </div>
         </div>
 
-        <div class="hub-hero__qr-card">
-          <div class="hub-hero__qr-box" id="hub-master-qr"></div>
-          <p class="hub-hero__qr-caption">Scan to open all 10 games</p>
-          <a href="qr-codes.html" style="font-size: var(--text-xs); font-weight: 600; color: var(--color-primary);">Open full QR sheet &rarr;</a>
+        <div class="hub-hero__stat">
+          <div class="hub-hero__stat-num">10</div>
+          <div class="hub-hero__stat-label">Maths Exhibits · 22 Dec 2026</div>
         </div>
       </section>
 
@@ -245,7 +177,7 @@
           type="search"
           id="game-search"
           class="hub-search"
-          placeholder="Search games or topics (e.g. probability, cards, Ramanujan)..."
+          placeholder="Search games or topics (e.g. cards, binary, Ramanujan)..."
           aria-label="Filter games"
         >
         <span class="hub-count" id="game-count" aria-live="polite">Showing 10 of 10 games</span>
@@ -257,23 +189,8 @@
 
   <div id="site-footer-host"></div>
 
-  <div class="qr-modal-backdrop" id="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
-    <div class="card qr-modal">
-      <h3 id="qr-modal-title" style="margin-bottom: var(--space-1);">Game QR Code</h3>
-      <p class="muted" id="qr-modal-topic" style="font-size: var(--text-xs); margin-bottom: 0;"></p>
-      <div class="qr-modal__svg" id="qr-modal-svg"></div>
-      <div class="qr-modal__url" id="qr-modal-url"></div>
-      <div class="qr-modal__actions">
-        <button type="button" class="btn btn-secondary" id="qr-modal-download">Download PNG</button>
-        <button type="button" class="btn btn-outline" id="qr-modal-close">Close</button>
-      </div>
-    </div>
-  </div>
-
   <script src="shared/js/shell.js"></script>
   <script src="shared/js/games-catalog.js"></script>
-  <script src="shared/js/qrcode.js"></script>
-  <script src="shared/js/qr-render.js"></script>
   <script>
     (function () {
       'use strict';
@@ -281,56 +198,17 @@
       window.MathsDayShell.mountShell({ rootPath: '.', isHubPage: true });
 
       var catalog = window.MathsDayCatalog;
-      var qrHelper = window.MathsDayQr;
-      var baseUrl = qrHelper.detectCurrentBaseUrl() || catalog.GITHUB_PAGES_URL;
-
-      var masterQrEl = document.getElementById('hub-master-qr');
-      masterQrEl.innerHTML = qrHelper.buildQrSvgString(baseUrl);
-
       var gridEl = document.getElementById('games-grid');
       var searchEl = document.getElementById('game-search');
       var countEl = document.getElementById('game-count');
 
-      var modalBackdrop = document.getElementById('qr-modal');
-      var modalTitle = document.getElementById('qr-modal-title');
-      var modalTopic = document.getElementById('qr-modal-topic');
-      var modalSvg = document.getElementById('qr-modal-svg');
-      var modalUrl = document.getElementById('qr-modal-url');
-      var modalDownload = document.getElementById('qr-modal-download');
-      var modalClose = document.getElementById('qr-modal-close');
-      var activeQr = { url: '', slug: '' };
-
-      function openQrModal(game) {
-        var gameUrl = baseUrl + 'games/' + game.slug + '/';
-        activeQr = { url: gameUrl, slug: game.slug };
-        modalTitle.textContent = game.number + ' · ' + game.title;
-        modalTopic.textContent = game.topic;
-        modalSvg.innerHTML = qrHelper.buildQrSvgString(gameUrl);
-        modalUrl.textContent = gameUrl;
-        modalBackdrop.hidden = false;
-        modalClose.focus();
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
-
-      function closeQrModal() {
-        modalBackdrop.hidden = true;
-      }
-
-      modalClose.addEventListener('click', closeQrModal);
-      modalBackdrop.addEventListener('click', function (e) {
-        if (e.target === modalBackdrop) {
-          closeQrModal();
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !modalBackdrop.hidden) {
-          closeQrModal();
-        }
-      });
-      modalDownload.addEventListener('click', function () {
-        if (activeQr.url) {
-          qrHelper.downloadQrPng(activeQr.url, activeQr.slug + '-qr.png', 600);
-        }
-      });
 
       function renderGames(filterText) {
         var q = String(filterText || '').trim().toLowerCase();
@@ -349,7 +227,7 @@
         if (filtered.length === 0) {
           gridEl.innerHTML =
             '<div class="card" style="grid-column: 1 / -1; text-align: center;">' +
-              '<p class="muted" style="margin: 0;">No games matched "' + qrHelper.escapeHtml(filterText) + '".</p>' +
+              '<p class="muted" style="margin: 0;">No games matched "' + escapeHtml(filterText) + '".</p>' +
             '</div>';
           return;
         }
@@ -360,29 +238,18 @@
               '<div>' +
                 '<div class="game-card__top">' +
                   '<span class="game-card__num">#' + g.number + '</span>' +
-                  '<span class="badge badge--navy">' + qrHelper.escapeHtml(g.topic) + '</span>' +
+                  '<span class="badge badge--navy">' + escapeHtml(g.topic) + '</span>' +
                 '</div>' +
-                '<h2 class="game-card__title">' + qrHelper.escapeHtml(g.title) + '</h2>' +
-                '<p class="game-card__desc">' + qrHelper.escapeHtml(g.challenge) + '</p>' +
+                '<h2 class="game-card__title">' + escapeHtml(g.title) + '</h2>' +
+                '<p class="game-card__desc">' + escapeHtml(g.challenge) + '</p>' +
               '</div>' +
               '<div class="game-card__actions">' +
                 '<a class="btn btn-primary game-card__play" href="games/' + g.slug + '/index.html">Play Game &rarr;</a>' +
-                '<button type="button" class="btn btn-outline" data-qr-slug="' + g.slug + '" aria-label="Show QR code for ' + qrHelper.escapeHtml(g.title) + '">QR</button>' +
               '</div>' +
             '</article>'
           );
         }).join('');
       }
-
-      gridEl.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-qr-slug]');
-        if (!btn) return;
-        var slug = btn.getAttribute('data-qr-slug');
-        var game = catalog.GAMES.find(function (g) { return g.slug === slug; });
-        if (game) {
-          openQrModal(game);
-        }
-      });
 
       searchEl.addEventListener('input', function () {
         renderGames(searchEl.value);
