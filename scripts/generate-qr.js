@@ -143,7 +143,7 @@ function main() {
   fs.mkdirSync(pngDir, { recursive: true });
 
   const entries = [
-    { fileBase: '00-all-games-hub', title: 'All 10 Games Hub', url: baseUrl },
+    { fileBase: '00-all-games-hub', title: 'All 9 Games Hub', url: baseUrl },
     ...catalog.GAMES.map((g) => ({
       fileBase: `${g.number}-${g.slug}`,
       title: g.title,

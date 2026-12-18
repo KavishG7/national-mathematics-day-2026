@@ -1,6 +1,6 @@
 # National Mathematics Day 2026 — Games Reference, Logic & "Learn the Secret" Review
 
-This document summarizes the **steps**, **mathematical logic**, and **proofs/reasoning** for all **10 games** built for SESTECH, Gujarat University (National Mathematics Day 2026), based on mathematical literature research and verified against the implemented logic in `games/*/logic.js`.
+This document summarizes the **steps**, **mathematical logic**, and **proofs/reasoning** for all **9 games** built for SESTECH, Gujarat University (National Mathematics Day 2026), based on mathematical literature research and verified against the implemented logic in `games/*/logic.js`.
 
 After each game, a dedicated **Recommendation for "Learn the Secret"** section advises whether to keep the current stall-ready explanation as-is (derived from `reference/maths-magic.html` and our interactive step-by-step walkthroughs) or add specific details for professors and students.
 
@@ -126,28 +126,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 7. Birthday Magic Square (`games/birthday-magic-square/`)
-
-### Steps
-1. Take any date `DD-MM-CCYY` as four numbers `a = DD`, `b = MM`, `c = CC`, `d = YY` on row 1.
-2. Fill rows 2–4 using fixed offsets:
-   - Row 1: `a, b, c, d`
-   - Row 2: `d+1, c−1, b−3, a+3`
-   - Row 3: `b−2, a+2, d+2, c−2`
-   - Row 4: `c+1, d−1, a+1, b−1`
-3. Every row, column, and main diagonal totals `a + b + c + d`. (For Ramanujan's `22-12-1887`, the magic sum is `139`.)
-
-### Mathematical Logic & Proof
-- The underlying symbols `(a, b, c, d)` form a 4×4 grid where each variable appears **once in every row, column, and diagonal**.
-- The integer offsets in every row, column, and diagonal sum to **0** (e.g., Row 2: `+1 − 1 − 3 + 3 = 0`, Column 1: `0 + 1 − 2 + 1 = 0`, Main diagonal: `0 − 1 + 2 − 1 = 0`).
-- **Extra symmetries:** The 4 corners (`a + d + c+1 + b−1`), the center 2×2 block (`c−1 + b−3 + a+2 + d+2`), and all four 2×2 corner quadrants also sum to `a + b + c + d`!
-
-### Recommendation for "Learn the Secret"
-- **Verdict: Optional small addition.** The current section is great and warns honestly about negative/zero entries for early months (`b ≤ 3`). Adding one bullet noting that **the 4 corners, center 2×2, and all four 2×2 quadrants also sum to the magic total** is a neat delight for visiting maths professors.
-
----
-
-## 8. 6174 (`games/6174/`)
+## 7. 6174 (`games/6174/`)
 *Discovered by D. R. Kaprekar in 1949.*
 
 ### Steps
@@ -166,7 +145,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 9. Interstellar Time (`games/interstellar-time/`)
+## 8. Interstellar Time (`games/interstellar-time/`)
 *Physics calculated by Kip Thorne for the film Interstellar (2014).*
 
 ### Steps
@@ -183,7 +162,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 
 ---
 
-## 10. Chaos Game (`games/chaos-game/`)
+## 9. Chaos Game (`games/chaos-game/`)
 *Formalized via Iterated Function Systems (IFS) by Michael Barnsley (1988).*
 
 ### Steps
@@ -202,8 +181,7 @@ After each game, a dedicated **Recommendation for "Learn the Secret"** section a
 ---
 
 ## Overall Editorial Summary
-- **Keep the current structure across all 10 games:** Every game's **Learn the secret** section is deliberately concise for a busy 2-metre exhibition stall and phone QR visitors, while matching the core logic in `reference/maths-magic.html`.
+- **Keep the current structure across all 9 games:** Every game's **Learn the secret** section is deliberately concise for a busy 2-metre exhibition stall and phone QR visitors, while matching the core logic in `reference/maths-magic.html`.
 - **High-value optional upgrades (if you want extra depth for professors):**
   1. **Interstellar Time:** Mention Kip Thorne's 100M-solar-mass spinning Kerr black hole explanation.
-  2. **Birthday Magic Square:** Mention the 4 corners, center 2×2, and 2×2 quadrants also summing to `139` / `a+b+c+d`.
-  3. **Nim / 21 Cards / Chaos Game:** Add brief historical citations (Bouton 1901, Gergonne 1813, Barnsley & Banach Fixed-Point Theorem).
+  2. **Nim / 21 Cards / Chaos Game:** Add brief historical citations (Bouton 1901, Gergonne 1813, Barnsley & Banach Fixed-Point Theorem).
