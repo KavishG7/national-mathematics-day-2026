@@ -6,18 +6,18 @@ All 10 games run **100% offline** (local fonts, styles, scripts, and assets) and
 
 ## Games Included (`games/`)
 
-| Game | Folder | Topic |
-| :--- | :--- | :--- |
-| Five Cards | `games/five-cards/index.html` | Pigeonhole Principle & permutations |
-| Nim | `games/nim/index.html` | Binary Nim-sum (XOR) strategy |
-| Mind Reader | `games/mind-reader/index.html` | 4-press Markov prediction |
-| Hidden Digit | `games/hidden-digit/index.html` | Casting out nines (mod 9) |
-| 21 Cards | `games/21-cards/index.html` | Base-3 positioning |
-| Flipped Card | `games/flipped-card/index.html` | 2D even-parity error detection |
-| Birthday Magic Square | `games/birthday-magic-square/index.html` | Ramanujan 4×4 magic square formula |
-| 6174 | `games/6174/index.html` | Kaprekar's constant |
-| Interstellar Time | `games/interstellar-time/index.html` | Gravitational time dilation |
-| Chaos Game | `games/chaos-game/index.html` | Iterated Function Systems & Sierpiński triangle |
+| # | Game | Plain Name | Folder | Topic |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | The Black Hole Number | 6174 | `games/6174/index.html` | Number theory (Kaprekar's constant) |
+| 2 | Interstellar Time | Time dilation calculator | `games/interstellar-time/index.html` | Ratios and relativity |
+| 3 | Birthday Magic Square | 4×4 magic square | `games/birthday-magic-square/index.html` | Magic squares (Ramanujan's construction) |
+| 4 | Last Stone Standing | Nim | `games/nim/index.html` | Binary and game theory |
+| 5 | Digit Houdini | Hidden digit trick | `games/hidden-digit/index.html` | Divisibility by 9 |
+| 6 | Whodunit Square | Flipped card trick | `games/flipped-card/index.html` | Parity |
+| 7 | Decktactive | Five-card trick | `games/five-cards/index.html` | Pigeonhole principle and permutations |
+| 8 | Beat the Oracle | Mind reader | `games/mind-reader/index.html` | Probability and pattern prediction |
+| 9 | Find Me | 21-card trick | `games/21-cards/index.html` | Ordering and elimination |
+| 10 | Chaosmos | Chaos game | `games/chaos-game/index.html` | Fractals and iterated functions |
 
 Shared **National Mathematics Day 2026** page: `shared/national-mathematics-day.html`.
 
