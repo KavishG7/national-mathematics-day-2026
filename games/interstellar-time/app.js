@@ -31,7 +31,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '02',
-    alwaysAvailable: true,
+    buttonId: 'it-open-secret',
+    bannerId: 'it-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetAll(); }
   });
@@ -64,13 +65,14 @@
     cardsEl.hidden = true;
     errorEl.hidden = true;
     errorEl.textContent = '';
+    secret.lock();
     bannerEl.hidden = true;
-    secret.close();
   }
 
   function launch(e) {
     if (e) e.preventDefault();
     stopAnim();
+    secret.lock();
     errorEl.hidden = true;
     errorEl.textContent = '';
 
@@ -113,7 +115,7 @@
         earthAgeEl.textContent = fmt(res.friendEarthAge) + ' yrs';
         cardsEl.hidden = false;
         summaryEl.textContent = 'You age ' + fmt(mins) + ' min. Your friend on Earth is now ' + fmt(res.friendEarthAge) + ' years old.';
-        Shell.sound('unlock', 0.72);
+        Shell.sound('step', 0.65);
         secret.unlock();
         bannerEl.hidden = false;
       }
@@ -134,9 +136,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetAll();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', stopAnim);
 })();

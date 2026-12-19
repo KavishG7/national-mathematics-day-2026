@@ -52,17 +52,44 @@
 .detail a#back:hover {
   color: #ae2d00;
 }
-.detail #learn:not(:disabled) {
-  background: var(--ink);
-  color: #fff;
+.detail #reset {
+  margin-left: auto;
 }
-.detail #learn.unlocked-pill {
-  background: #0c6b53;
-  color: #fff;
+/* Single bottom Learn the Secret trigger with brief padlock-opening animation */
+.secret-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
 }
-.detail #learn.unlocked-pill:hover {
-  background: var(--accent);
-  color: var(--ink);
+.secret-lock-svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.secret-lock-svg .lock-shackle {
+  transform-origin: 14px 9px;
+  transition: transform 240ms cubic-bezier(.22,.85,.25,1);
+}
+.secret-trigger-btn.is-unlocking .lock-shackle {
+  animation: padlock-pop 280ms cubic-bezier(.2,.85,.25,1) forwards;
+}
+@keyframes padlock-pop {
+  0% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-2.5px) rotate(22deg); }
+  100% { transform: translateY(-2px) rotate(32deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret-trigger-btn.is-unlocking .lock-shackle {
+    animation: none !important;
+  }
 }
 
 /* Dialog additions: QR preview, search box, secret confirmation */
@@ -928,4 +955,15 @@
   color: #d9dbd5;
   letter-spacing: 0.08em;
   margin-top: 3px;
+}
+
+/* Whodunit undo action row */
+.casefile .folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.casefile .folder-actions .key {
+  flex: 1 1 140px;
+  min-height: 44px;
 }

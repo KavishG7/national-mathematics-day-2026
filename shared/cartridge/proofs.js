@@ -35,8 +35,8 @@
      const v=['4♥','3♥','Q♣','J♦','6♥'][i];
      return g(box(37+91*i,52,80,85,i===0||i===4?'#ffe0c8':linen)+txt(77+91*i,104,v,26,i===2?ink:warm)+txt(77+91*i,157,s===2?['Start','S','L','M','Hidden'][i]:'',14),i*99)
    })+math(['Choose 4♥ and 6♥','4 → 5 → 6','S L M   →   +2   →   6♥'][s])],
- [ ['Imagine the last three presses were F J F. The example predictor looks for earlier occurrences of that pattern.','In these five examples, F followed the pattern three times. Predict F before seeing the next press.','Hits divided by total presses give the accuracy. A score of 49 hits wins for you. At 50 hits the Oracle wins.'],
-   s=>s<2?n(5,i=>g(box(41+90*i,27,78,53,linen)+txt(80+90*i,60,'FJF',20)+txt(80+90*i,123,s?'FJFFJ'[i]:'?',30,s&&'FJFFJ'[i]==='F'?teal:warm),i*100))+math(s?'3 × F    vs    2 × J':'What came next?'):
+ [ ['Look at the last four presses: F J F J. The Oracle checks every earlier time that four-press window appeared.','In these five examples, F followed FJFJ three times. Predict F before seeing the next press.','Hits divided by total presses give the accuracy. A score of 49 hits wins for you. At 50 hits the Oracle wins.'],
+   s=>s<2?n(5,i=>g(box(36+92*i,27,82,53,linen)+txt(77+92*i,60,'FJFJ',19)+txt(77+92*i,123,s?'FJFFJ'[i]:'?',30,s&&'FJFFJ'[i]==='F'?teal:warm),i*100))+math(s?'3 × F    vs    2 × J':'What came after FJFJ?'):
    txt(260,39,'ORACLE ACCURACY',17)+box(52,77,416,23,linen)+box(52,77,416*.49,23,teal)+line(260,57,260,123,warm,4)+txt(260,145,'50% cutoff',17,warm)+math('49 / 100 = 49%')],
  [ ['The selected column goes between the other two. Your card must be in one of seven positions from 8 through 14.','Redeal in rows. The seven possibilities fit in just three rows. Collect the named column in the middle again.','After the third collection only position 11 remains. Counting positions starts at one.'],
    s=>{const lo=[8,10,11][s],hi=[14,12,11][s];return n(21,i=>{let active=i+1>=lo&&i+1<=hi,x=50+(i%7)*61,y=14+Math.floor(i/7)*48;return g(box(x,y,54,40,active?teal:linen)+txt(x+27,y+27,i+1,19,active?'white':ink),i*17)})+math(['7 possible positions','3 possible positions','Position 11'][s])}],
@@ -56,7 +56,7 @@
    const grid=sample?{state:Array.from({length:36},(_,i)=>Number(i===20)),row:3,col:2}:{state,row,col};
    holder.innerHTML=`<section class="proof"><header>WORKED EXAMPLE<span></span></header><div class="proof-stage" aria-hidden="true"></div><p aria-live="polite"></p><div class="proof-controls"><button>Previous</button><button>Pause</button><button class="advance">Next</button></div><details><summary>Read the rule</summary><div>${old}</div></details></section>`;
    const [prev,play,next]=holder.querySelectorAll('.proof-controls button');
-   let step=0,timer,auto=!reduced;
+   let step=0,timer,auto=!reduced,opening=true;
    function controls(){
      prev.disabled=step===0;play.textContent=auto?'Pause':'Play';
      next.textContent=step===2?'Replay':'Next';
@@ -66,7 +66,10 @@
      holder.querySelector('header span').textContent='0'+(step+1)+' / 03';
      holder.querySelector('.proof-stage').innerHTML='<svg viewBox="0 0 520 210">'+render(step,grid)+'</svg>';
      holder.querySelector('p').textContent=labels[step];
-     window.QEDSound?.play(step===2?'unlock':'step',.62,1+step*.08);
+     // Never emit 'unlock' inside the proof dialog; suppress 'step' on initial open
+     // so the single deliberate unlock cue from the bottom button stands alone.
+     if(!opening)window.QEDSound?.play('step',.58,1+step*.08);
+     opening=false;
      if(step===2)auto=false;
      controls();
      if(auto)timer=setTimeout(()=>{step++;show()},4500);

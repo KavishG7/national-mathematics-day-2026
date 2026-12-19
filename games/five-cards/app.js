@@ -24,7 +24,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '06',
-    alwaysAvailable: true,
+    buttonId: 'fc5-open-secret',
+    bannerId: 'fc5-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetAll(); }
   });
@@ -76,6 +77,7 @@
 
   function resetAll() {
     cancelTimers();
+    secret.lock();
     selected = [];
     encoding = null;
     revealed = false;
@@ -90,6 +92,7 @@
 
   function dealHand(hand) {
     cancelTimers();
+    secret.lock();
     errorEl.hidden = true;
     errorEl.textContent = '';
     bannerEl.hidden = true;
@@ -249,10 +252,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetAll();
-  });
-
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
 
   window.addEventListener('pagehide', cancelTimers);

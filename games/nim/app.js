@@ -26,7 +26,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '03',
-    alwaysAvailable: true,
+    buttonId: 'nim-open-secret',
+    bannerId: 'nim-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { startNewGame(false); }
   });
@@ -157,6 +158,7 @@
 
   function startNewGame(laptopStarts) {
     cancelTimers();
+    secret.lock();
     piles = Logic.INITIAL_PILES.slice();
     choice = null;
     ended = false;
@@ -211,9 +213,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     startNewGame(computerFirst);
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
 
   window.addEventListener('pagehide', cancelTimers);

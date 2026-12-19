@@ -18,7 +18,6 @@
         <a id="back" data-all-games href="../../index.html">← All games</a>
         <span id="slug">05 / Logic</span>
         <button type="button" id="reset">↻ Reset</button>
-        <button type="button" id="learn">Learn the secret</button>
       </div>
       <h1 tabindex="-1">Whodunit Square</h1>
       <p class="hint">Make any pattern on the 5×5 board, expand it, then flip one secret square — the detective catches it every time.</p>
@@ -37,7 +36,10 @@
             <h2 id="fc-heading">Set the trap</h2>
             <p id="fc-status" role="status">Make a 5 × 5 pattern. Toggle as many squares as you like.</p>
             <div class="folder-stats" id="fc-stats">0 dark squares</div>
-            <button type="button" class="key primary" id="fc-next-btn">Expand &amp; continue</button>
+            <div class="folder-actions">
+              <button type="button" class="key primary" id="fc-next-btn">Expand &amp; continue</button>
+              <button type="button" class="key" id="fc-undo-btn" hidden>Undo flip</button>
+            </div>
             <button type="button" class="key" id="fc-random-btn">Random pattern</button>
             <div class="game-alert" id="fc-error" role="alert" hidden></div>
           </div>

@@ -13,6 +13,7 @@
   var statusEl = document.getElementById('fc-status');
   var statsEl = document.getElementById('fc-stats');
   var nextBtn = document.getElementById('fc-next-btn');
+  var undoBtn = document.getElementById('fc-undo-btn');
   var randomBtn = document.getElementById('fc-random-btn');
   var errorEl = document.getElementById('fc-error');
   var resetBtn = document.getElementById('reset');
@@ -27,14 +28,16 @@
 
   var secret = Shell.createSecretController({
     gameId: '05',
-    alwaysAvailable: true,
+    buttonId: 'fc-open-secret',
+    bannerId: 'fc-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetGame(); }
   });
 
   var state = {
     grid: Logic.createEmptyGrid(6),
-    phase: 0, // 0: 5x5 setup, 1: 6x6 wait for flip, 2: ready to reveal, 3: revealed
+    phase: 0, // 0: 5x5 setup, 1: 6x6 wait for single flip, 2: single flip locked / ready to reveal, 3: revealed
+    flippedCell: null, // { row, col } once visitor flips exactly one square
     result: null
   };
   var timers = [];
@@ -85,7 +88,7 @@
           'aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + (isDark ? ', dark' : ', light') + '" ' +
           'aria-pressed="' + (isDark ? 'true' : 'false') + '" ' +
           'class="' + (isExtra ? 'extra ' : '') + (isMarked ? 'marked ' : '') + (isCulprit ? 'culprit' : '') + '" ' +
-          (state.phase === 3 ? 'disabled' : '') + '>' +
+          (state.phase >= 2 ? 'disabled' : '') + '>' +
           (isCulprit ? '◎' : '') + '</button>';
       }
     }
@@ -107,6 +110,7 @@
     statsEl.textContent = countDark(n) + ' dark squares' + (n === 6 ? ' · Parity border added' : '');
     nextBtn.textContent = btnLabels[state.phase];
     nextBtn.disabled = state.phase === 1;
+    undoBtn.hidden = state.phase !== 2;
     randomBtn.hidden = state.phase !== 0;
 
     if (activeFocus) {
@@ -117,8 +121,10 @@
 
   function resetGame() {
     cancelTimers();
+    secret.lock();
     state.grid = Logic.createEmptyGrid(6);
     state.phase = 0;
+    state.flippedCell = null;
     state.result = null;
     errorEl.hidden = true;
     errorEl.textContent = '';
@@ -128,25 +134,32 @@
 
   gridEl.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-cell]');
-    if (!btn || btn.disabled || state.phase === 3) return;
+    if (!btn || btn.disabled || state.phase >= 2) return;
     var parts = btn.getAttribute('data-cell').split('-').map(Number);
     var r = parts[0], c = parts[1];
     errorEl.hidden = true;
     state.grid[r][c] ^= 1;
     Shell.sound('tile');
 
-    if (state.phase === 1 || state.phase === 2) {
-      var check = Logic.findFlippedCell(state.grid);
-      if (check.found) {
-        state.phase = 2;
-      } else {
-        state.phase = 1;
-      }
+    if (state.phase === 1) {
+      // Lock the expanded 6x6 board after exactly one flip so extra clicks can never corrupt parity.
+      state.flippedCell = { row: r, col: c };
+      state.phase = 2;
     }
 
     draw();
     var target = gridEl.querySelector('[data-cell="' + r + '-' + c + '"]');
     if (target) target.classList.add('turn-tile');
+  });
+
+  undoBtn.addEventListener('click', function () {
+    if (state.phase !== 2 || !state.flippedCell) return;
+    state.grid[state.flippedCell.row][state.flippedCell.col] ^= 1;
+    state.flippedCell = null;
+    state.phase = 1;
+    errorEl.hidden = true;
+    Shell.sound('tile');
+    draw();
   });
 
   randomBtn.addEventListener('click', function () {
@@ -220,7 +233,7 @@
       bannerTitleEl.textContent = 'Caught it! ' + verdict;
       bannerEl.hidden = false;
       secret.unlock();
-      Shell.sound('unlock', 0.76);
+      Shell.sound('success', 0.68);
     }, 660);
   });
 
@@ -228,9 +241,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetGame();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', cancelTimers);
 

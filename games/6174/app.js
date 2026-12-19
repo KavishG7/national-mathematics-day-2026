@@ -18,12 +18,13 @@
   var RULE_HTML =
     '<p><strong>Kaprekar’s Constant:</strong> Indian mathematician <strong>D. R. Kaprekar</strong> discovered in 1949 that all 9,990 valid 4-digit numbers (with at least two different digits) reach <strong>6174</strong> within <strong>7 steps</strong>.</p>' +
     '<p>Each step keeps all four positions including leading zeros (e.g. <code>0378</code>), sorts the digits descending and ascending, and subtracts. Once you reach <strong>6174</strong>, the next step is <code>7641 − 1467 = 6174</code> — a fixed point.</p>' +
-    '<p><strong>The Algebra:</strong> Writing descending digits <code>d ≥ c ≥ b ≥ a</code>, the difference is <code>999(d − a) + 90(c − b)</code>, which depends only on the two gaps <code>(d − a)</code> and <code>(c − b)</code>. Only 55 valid gap pairs exist, so the routine collapses quickly onto 6174.</p>' +
+    '<p><strong>The Algebra:</strong> Writing descending digits <code>d ≥ c ≥ b ≥ a</code>, the difference is <code>999(d − a) + 90(c − b)</code>, which depends only on the two gaps <code>x = d − a</code> and <code>y = c − b</code>. Since <code>1 ≤ x ≤ 9</code> and <code>0 ≤ y ≤ x</code> (excluding <code>(0, 0)</code> for four identical digits), there are exactly <code>2 + 3 + … + 10 = 54</code> valid gap pairs — and every one collapses quickly onto 6174.</p>' +
     '<p><strong>Real-World Connection:</strong> Kaprekar’s routine is a finite discrete dynamical system with a single global attractor — the same idea behind fixed points and convergence in iterative algorithms.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '01',
-    alwaysAvailable: true,
+    buttonId: 'kap-open-secret',
+    bannerId: 'kap-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetAll(); }
   });
@@ -46,6 +47,7 @@
   function clearReceipt(message) {
     cancelRun();
     finished = false;
+    secret.lock();
     receiptEl.classList.remove('stamped');
     inputEl.classList.remove('lcd-error');
     bannerEl.hidden = true;
@@ -56,7 +58,6 @@
   function resetAll() {
     inputEl.value = '';
     clearReceipt();
-    secret.close();
   }
 
   function solve() {
@@ -155,9 +156,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetAll();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', cancelRun);
 })();

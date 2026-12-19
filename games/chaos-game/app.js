@@ -26,7 +26,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '09',
-    alwaysAvailable: true,
+    buttonId: 'cg-open-secret',
+    bannerId: 'cg-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetCanvas(); }
   });
@@ -61,8 +62,10 @@
     countEl.textContent = totalDots.toLocaleString('en-US');
     if (totalDots >= UNLOCK_DOTS) {
       gateNoteEl.textContent = 'Secret unlocked! Add more dots to sharpen the fractal.';
-      bannerEl.hidden = false;
-      secret.unlock();
+      if (!secret.isUnlocked()) {
+        bannerEl.hidden = false;
+        secret.unlock();
+      }
     } else {
       var remaining = UNLOCK_DOTS - totalDots;
       gateNoteEl.textContent = remaining.toLocaleString('en-US') + ' more dots to unlock the secret.';
@@ -112,6 +115,7 @@
 
   function resetCanvas() {
     stopLoop();
+    secret.lock();
     point = { x: 160, y: 200 };
     totalDots = 0;
     bannerEl.hidden = true;
@@ -125,9 +129,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetCanvas();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', stopLoop);
 

@@ -11,8 +11,8 @@
       throw new TypeError('Digits must be provided as a string.');
     }
     var cleaned = raw.replace(/[\s,]/g, '');
-    if (!/^\d{2,}$/.test(cleaned)) {
-      throw new RangeError('Type at least two digits (0–9 only).');
+    if (!/^\d+$/.test(cleaned)) {
+      throw new RangeError('Type at least one remaining digit (0–9 only). If your subtraction gave a single digit like 9, pick another rearrangement.');
     }
     return cleaned;
   }

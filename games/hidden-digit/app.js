@@ -24,7 +24,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '04',
-    alwaysAvailable: true,
+    buttonId: 'hd-open-secret',
+    bannerId: 'hd-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetAll(); }
   });
@@ -52,12 +53,13 @@
     errorEl.textContent = '';
     statusEl.textContent = '';
     bannerEl.hidden = true;
-    secret.close();
+    secret.lock();
   }
 
   function reveal(e) {
     if (e) e.preventDefault();
     cancelTimers();
+    secret.lock();
     errorEl.hidden = true;
     errorEl.textContent = '';
     outEl.classList.remove('magic-result');
@@ -69,7 +71,7 @@
     } catch (err) {
       outEl.textContent = '?';
       statusEl.textContent = '';
-      errorEl.textContent = err && err.message ? err.message : 'Enter at least two digits (0–9 only).';
+      errorEl.textContent = err && err.message ? err.message : 'Enter at least one remaining digit (0–9 only).';
       errorEl.hidden = false;
       Shell.sound('retry');
       return;
@@ -105,6 +107,7 @@
 
   inputEl.addEventListener('input', function () {
     cancelTimers();
+    secret.lock();
     outEl.classList.remove('magic-result');
     outEl.textContent = '?';
     errorEl.hidden = true;
@@ -122,9 +125,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetAll();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', cancelTimers);
 })();

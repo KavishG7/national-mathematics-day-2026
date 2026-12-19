@@ -18,7 +18,6 @@
         <a id="back" data-all-games href="../../index.html">← All games</a>
         <span id="slug">04 / Number magic</span>
         <button type="button" id="reset">↻ Reset</button>
-        <button type="button" id="learn">Learn the secret</button>
       </div>
       <h1 tabindex="-1">Digit Houdini</h1>
       <p class="hint">Give the magician the digits that remain in any order — Houdini reveals the non-zero digit you hid.</p>
@@ -28,7 +27,7 @@
           <div>
             <small>THE VANISHING DIGIT</small>
             <h2>What did you hide?</h2>
-            <p>Rearrange a 4+ digit number, subtract smaller from larger, and hide one <strong>non-zero</strong> digit from the answer.</p>
+            <p>Rearrange a number, subtract smaller from larger (your result needs at least <strong>two digits</strong>), and hide one <strong>non-zero</strong> digit. If you get a single digit like 9, pick another rearrangement.</p>
             <form id="hd-form" novalidate>
               <input id="hd-input" type="text" aria-label="Remaining digits" inputmode="numeric" maxlength="70" autocomplete="off" placeholder="Remaining digits (e.g. 351)">
               <button type="submit" class="key" id="hd-go-btn">Reveal my digit</button>

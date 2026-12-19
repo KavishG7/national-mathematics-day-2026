@@ -3,6 +3,13 @@
 (function (global) {
   'use strict';
 
+  var PADLOCK_SVG =
+    '<svg class="secret-lock-svg" viewBox="0 0 20 20" aria-hidden="true">' +
+      '<path class="lock-shackle" d="M6 9V6.5a4 4 0 0 1 8 0V9"/>' +
+      '<rect x="4" y="9" width="12" height="8.5" rx="2"/>' +
+      '<circle cx="10" cy="13.2" r="1" fill="currentColor" stroke="none"/>' +
+    '</svg>';
+
   function esc(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -19,7 +26,6 @@
     if (global.MathsDayQr && typeof global.MathsDayQr.detectCurrentBaseUrl === 'function') {
       var detected = global.MathsDayQr.detectCurrentBaseUrl();
       if (detected) {
-        // When invoked from /games/<slug>/, strip that suffix so we get repo root base URL.
         return detected.replace(/\/games\/[^/]+\/$/i, '/').replace(/\/shared\/$/i, '/');
       }
     }
@@ -36,7 +42,6 @@
     var qrPageHref = resolveRoot(root, 'qr-codes.html');
     var nmdHref = resolveRoot(root, 'shared/national-mathematics-day.html');
 
-    // Mount header before audio.js reads #sound!
     var headerHost = document.getElementById('qed-header-host');
     if (headerHost) {
       headerHost.innerHTML =
@@ -88,7 +93,7 @@
     }
 
     function closeDialog() {
-      if (panel.open) {
+      if (panel && panel.open) {
         panel.close();
       }
     }
@@ -106,7 +111,6 @@
       });
     }
 
-    // Wire Sound studio once QEDSound is ready
     function wireAudio() {
       var mixer = document.getElementById('mixer');
       if (mixer && global.QEDSound) {
@@ -116,7 +120,6 @@
       }
     }
 
-    // Wire All Games drawer with search
     var allBtn = document.getElementById('all');
     if (allBtn) {
       allBtn.addEventListener('click', function () {
@@ -165,7 +168,6 @@
       });
     }
 
-    // Wire QR modal using real MathsDayQr generation & canonical paths
     var qrBtn = document.getElementById('qr');
     if (qrBtn) {
       qrBtn.addEventListener('click', function () {
@@ -209,7 +211,6 @@
       });
     }
 
-    // Back links & cartridge arrival/ejection
     function wireMotion() {
       if (!global.QEDMotion) return;
       if (activeItem) {
@@ -231,10 +232,10 @@
       });
     }
 
-    function openProof(title, trustedRuleHtml, id, extraHtml) {
+    function openProof(title, trustedRuleHtml, id, extraHtml, onClose) {
       var idx = Number(id || gameId || 1) - 1;
       var reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      openDialog(title, trustedRuleHtml);
+      openDialog(title, trustedRuleHtml, onClose);
       if (global.QEDProof) {
         stopProof = global.QEDProof(panelBody, idx, reduce);
       }
@@ -243,48 +244,51 @@
       }
     }
 
-    // Creates a production Learn the Secret controller bound to #learn
-    // Preserves the two-step unlock gate ("Are you sure?") + animated 3-stage QEDProof.
+    // Single bottom "Learn the Secret →" controller.
+    // Eligibility (secret.unlock()) is silent and reveals only the static banner/button.
+    // Activation (button click/Enter/Space) plays ONE 'unlock' cue, briefly animates
+    // the padlock, and opens the 3-step proof dialog directly (no confirmation prompt).
     function createSecretController(config) {
       var cfg = config || {};
-      var learnBtn = document.getElementById('learn');
+      var triggerBtn = cfg.buttonId ? document.getElementById(cfg.buttonId) : null;
+      var bannerEl = cfg.bannerId ? document.getElementById(cfg.bannerId) : null;
       var unlocked = false;
-      var title = activeItem ? activeItem.title : (cfg.title || 'Learn the secret');
+      var opening = false;
+      var openTimer = null;
+      var runToken = 0;
+      var title = activeItem ? activeItem.title : (cfg.title || 'Learn the Secret');
       var id = activeItem ? activeItem.id : cfg.gameId;
 
-      function updateBtn() {
-        if (!learnBtn) return;
-        learnBtn.disabled = !unlocked && !cfg.alwaysAvailable;
-        learnBtn.classList.toggle('unlocked-pill', unlocked);
-        learnBtn.textContent = unlocked ? '🔓 Learn the secret' : (cfg.alwaysAvailable ? '🔒 Learn the secret' : 'Learn the secret');
+      if (triggerBtn && !triggerBtn.querySelector('.secret-lock-svg')) {
+        triggerBtn.classList.add('secret-trigger-btn');
+        triggerBtn.insertAdjacentHTML('afterbegin', PADLOCK_SVG);
       }
 
-      function showLockedPrompt() {
-        openDialog(
-          'Unlock the secret?',
-          '<p>Are you sure you want to uncover the mathematics behind <strong>' + esc(title) + '</strong>?</p>' +
-          '<p>Try finishing the challenge first so you can experience the surprise!</p>' +
-          '<div class="secret-actions">' +
-            '<button type="button" class="key primary" id="confirmRevealSecret">Yes, reveal the maths</button>' +
-            '<button type="button" class="key" id="cancelRevealSecret">Keep playing</button>' +
-          '</div>'
-        );
-        document.getElementById('confirmRevealSecret').onclick = function () {
-          unlocked = true;
-          updateBtn();
-          if (global.QEDSound) global.QEDSound.play('unlock', 0.8);
-          showProofDialog();
-        };
-        document.getElementById('cancelRevealSecret').onclick = closeDialog;
+      function clearPending() {
+        runToken++;
+        if (openTimer !== null) {
+          clearTimeout(openTimer);
+          openTimer = null;
+        }
+        opening = false;
+        if (triggerBtn) {
+          triggerBtn.classList.remove('is-unlocking');
+        }
       }
 
       function showProofDialog() {
+        if (!unlocked) return;
         var extra =
           '<div class="proof-extra-actions">' +
             '<button type="button" class="key" id="hideSecretResetBtn">Hide secret &amp; reset game</button>' +
             '<a class="key" href="' + nmdHref + '">About Ramanujan →</a>' +
           '</div>';
-        openProof(title, cfg.ruleHtml || '', id, extra);
+        openProof(title, cfg.ruleHtml || '', id, extra, function () {
+          // Restore focus to bottom button after closing proof if still available
+          if (unlocked && triggerBtn && !triggerBtn.disabled && triggerBtn.offsetParent !== null) {
+            triggerBtn.focus({ preventScroll: true });
+          }
+        });
         var resetBtn = document.getElementById('hideSecretResetBtn');
         if (resetBtn) {
           resetBtn.onclick = function () {
@@ -295,39 +299,70 @@
         }
       }
 
+      function activate() {
+        if (!unlocked || opening) return;
+        if (panel && panel.open && panelBody.querySelector('.proof')) return;
+
+        opening = true;
+        var myToken = ++runToken;
+        if (global.QEDSound) {
+          global.QEDSound.play('unlock', 0.8);
+        }
+
+        var reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !triggerBtn) {
+          opening = false;
+          showProofDialog();
+          return;
+        }
+
+        triggerBtn.classList.remove('is-unlocking');
+        void triggerBtn.offsetWidth;
+        triggerBtn.classList.add('is-unlocking');
+
+        openTimer = setTimeout(function () {
+          openTimer = null;
+          if (myToken !== runToken || !unlocked) {
+            opening = false;
+            return;
+          }
+          opening = false;
+          triggerBtn.classList.remove('is-unlocking');
+          showProofDialog();
+        }, 290);
+      }
+
       function unlock() {
         if (unlocked) return;
         unlocked = true;
-        updateBtn();
+        if (bannerEl) bannerEl.hidden = false;
+        if (triggerBtn) triggerBtn.disabled = false;
         if (typeof cfg.onUnlock === 'function') cfg.onUnlock();
       }
 
       function lock() {
+        clearPending();
         unlocked = false;
-        updateBtn();
-        closeProof();
+        if (bannerEl) bannerEl.hidden = true;
+        if (panel && panel.open && panelBody.querySelector('.proof')) {
+          closeDialog();
+        } else {
+          closeProof();
+        }
       }
 
-      if (learnBtn) {
-        learnBtn.addEventListener('click', function () {
-          if (unlocked) {
-            showProofDialog();
-          } else if (cfg.alwaysAvailable) {
-            showLockedPrompt();
-          }
-        });
+      if (triggerBtn) {
+        triggerBtn.addEventListener('click', activate);
       }
 
-      updateBtn();
+      global.addEventListener('pagehide', clearPending);
 
       return {
         unlock: unlock,
         lock: lock,
-        open: function () {
-          if (unlocked) showProofDialog();
-          else showLockedPrompt();
-        },
+        open: activate,
         close: function () {
+          clearPending();
           closeProof();
           closeDialog();
         },

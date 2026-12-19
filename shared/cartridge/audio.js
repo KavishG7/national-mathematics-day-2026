@@ -43,6 +43,7 @@
   }
   function play(name,level=1,pitch=1){
     if(!enabled||!ctx||!bank[name]||document.hidden)return;
+    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
     if(voices.size>=9){const oldest=voices.keys().next().value;oldest.stop();voices.delete(oldest)}
     const node=ctx.createBufferSource(),gain=ctx.createGain();
     node.buffer=sample(name);node.playbackRate.value=pitch;gain.gain.value=level;
@@ -66,10 +67,11 @@
   function set(value){
     enabled=!!value;
     if(enabled){if(volume===0)volume=.64;arm()}
-    update();play('unlock',.84);
+    update();
+    // Neutral click when enabling master sound so it never mimics the Learn the Secret unlock cue.
+    if(enabled)play('key',.72);
   }
   function startArcade(withAudio){
-    // Only run on an explicit Start gesture. Honour a previous music opt-out on replay.
     let prior;
     try{prior=sessionStorage.getItem('qed.start.music')}catch{}
     enabled=Boolean(withAudio&&AudioEngine&&bank);
@@ -108,4 +110,6 @@
   addEventListener('pagehide',()=>{stop();if(music){music.stop();music=null}});
   window.QEDSound={play,stop,settings,set,arm,startArcade,get enabled(){return enabled}};
   update();
+  // Best-effort resume on arrival when browser autoplay policy allows it.
+  if(enabled)arm();
 })();

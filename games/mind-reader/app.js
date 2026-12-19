@@ -31,7 +31,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '07',
-    alwaysAvailable: true,
+    buttonId: 'mr-open-secret',
+    bannerId: 'mr-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { resetGame(); }
   });
@@ -53,6 +54,7 @@
 
   function resetGame() {
     cancelTimers();
+    secret.lock();
     gameState = Logic.createState();
     crtEl.classList.remove('settled');
     pupilEl.style.transform = 'translateX(0%)';
@@ -154,9 +156,6 @@
     Shell.stopSound();
     Shell.sound('tile');
     resetGame();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', cancelTimers);
 

@@ -18,7 +18,8 @@
 
   var secret = Shell.createSecretController({
     gameId: '08',
-    alwaysAvailable: true,
+    buttonId: 'c21-open-secret',
+    bannerId: 'c21-banner',
     ruleHtml: RULE_HTML,
     onReset: function () { startGame(); }
   });
@@ -124,6 +125,7 @@
 
   function startGame() {
     cancelTimers();
+    secret.lock();
     cards = Logic.deal21Cards();
     round = 0;
     moving = false;
@@ -135,9 +137,6 @@
     Shell.stopSound();
     Shell.sound('shuffle');
     startGame();
-  });
-  openSecretBtn.addEventListener('click', function () {
-    secret.open();
   });
   window.addEventListener('pagehide', cancelTimers);
 
