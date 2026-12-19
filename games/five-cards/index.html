@@ -2,254 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Decktactive · National Mathematics Day 2026</title>
-  <link rel="stylesheet" href="../../shared/css/fonts.css">
-  <link rel="stylesheet" href="../../shared/css/theme.css">
-  <link rel="stylesheet" href="../../shared/css/shell.css">
-  <link rel="stylesheet" href="../../shared/css/game.css">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e5e6e2">
+  <title>Decktactive · Q.E.D Crew · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
+  <link rel="stylesheet" href="../../shared/cartridge/motion.css">
+  <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
 </head>
 <body>
-  <div id="site-header-host"></div>
+  <div id="qed-header-host"></div>
 
-  <main class="site-main">
-    <div class="container">
-      <!-- 1. Hero -->
-      <section class="card game-hero" aria-labelledby="game-title">
-        <div>
-          <div class="game-hero__eyebrow">
-            <span class="badge badge--navy">Card Magic &amp; Combinatorics</span>
+  <main>
+    <section class="wrapper" id="game">
+      <div class="detail">
+        <a id="back" data-all-games href="../../index.html">← All games</a>
+        <span id="slug">06 / Card magic</span>
+        <button type="button" id="reset">↻ Reset</button>
+        <button type="button" id="learn">Learn the secret</button>
+      </div>
+      <h1 tabindex="-1">Decktactive</h1>
+      <p class="hint">Pick any 5 of 52 cards — let four ordered clues guide your partner to the hidden fifth card.</p>
+
+      <div id="surface">
+        <div class="case dealer">
+          <div class="serial">Dealer &nbsp; / &nbsp; 52 cards</div>
+          <div class="row">
+            <button type="button" class="key primary" id="fc5-random-btn">Random 5</button>
+            <button type="button" class="key" id="fc5-clear-btn">Clear</button>
+            <b id="fc5-count" role="status">0 / 5 selected</b>
           </div>
-          <h1 id="game-title">Decktactive</h1>
-          <p class="game-hero__challenge">
-            Pick any 5 of 52 cards — can four dealt cards tell your partner the hidden fifth?
-          </p>
-          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
-        </div>
 
-        <div class="game-hero__visual" aria-hidden="true">
-          <div class="hero-fan">
-            <div class="hero-mini-card hero-mini-card--1 hero-mini-card--red"><span>7</span><span>♥</span></div>
-            <div class="hero-mini-card hero-mini-card--2"><span>4</span><span>♣</span></div>
-            <div class="hero-mini-card hero-mini-card--3"><span>J</span><span>♠</span></div>
-            <div class="hero-mini-card hero-mini-card--4 hero-mini-card--red"><span>K</span><span>♦</span></div>
-            <div class="hero-mini-card hero-mini-card--back">?</div>
-          </div>
+          <div class="picker" id="fc5-picker" role="group" aria-label="52-card deck"></div>
+          <div class="dealt" id="fc5-dealt" hidden></div>
+          <div class="game-alert" id="fc5-error" role="alert" hidden></div>
         </div>
-      </section>
-
-      <!-- Mode Switcher Tabs -->
-      <div class="game-tabs" role="tablist" aria-label="Game views">
-        <button
-          type="button"
-          class="game-tab"
-          id="tab-play"
-          role="tab"
-          aria-selected="true"
-          aria-controls="panel-play"
-        >
-          Play
-        </button>
-        <button
-          type="button"
-          class="game-tab"
-          id="tab-secret"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panel-secret"
-        >
-          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
-          <span>Learn the secret</span>
-        </button>
       </div>
 
-      <!-- 2. Play Panel (Game First, No Hints About the Secret) -->
-      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
-        <div class="rules-strip" aria-label="Rules">
-          <ol class="rules-strip__list">
-            <li>Pick any 5 cards from the 52-card deck (or deal 5 at random).</li>
-            <li>The laptop shows 4 cards in order and hides the 5th card.</li>
-            <li>Name the hidden card, then press <strong>Reveal hidden card</strong>.</li>
-          </ol>
-        </div>
-
-        <!-- Stage A: 52-Card Picker -->
-        <div id="picker-stage">
-          <div class="stage-bar">
-            <span class="picker-status" id="selection-count" aria-live="polite">0 / 5 selected</span>
-            <div class="stage-actions">
-              <button type="button" class="btn btn-secondary" id="random-five-btn">Random 5</button>
-              <button type="button" class="btn btn-outline" id="clear-pick-btn">Play again</button>
-            </div>
-          </div>
-
-          <div class="deck-suits" id="deck-suits" role="group" aria-label="52-card deck"></div>
-        </div>
-
-        <!-- Stage B: Dealt 4 + Hidden 5th Card -->
-        <div id="reveal-stage" hidden>
-          <div class="stage-bar">
-            <p style="margin: 0; font-weight: 600;">
-              Ask your partner to study these 4 cards and name the hidden 5th card.
-            </p>
-            <button type="button" class="btn btn-outline" id="play-again-btn">Play again</button>
-          </div>
-
-          <div class="reveal-stage">
-            <div class="dealt-row" id="dealt-row" aria-live="polite"></div>
-          </div>
-
-          <div class="guess-bar">
-            <div class="guess-inputs">
-              <div class="field-group">
-                <label for="guess-rank">Optional guess · Rank</label>
-                <select class="field-select" id="guess-rank"></select>
-              </div>
-              <div class="field-group">
-                <label for="guess-suit">Optional guess · Suit</label>
-                <select class="field-select" id="guess-suit"></select>
-              </div>
-            </div>
-
-            <div class="stage-actions guess-actions">
-              <button type="button" class="btn btn-primary" id="reveal-hidden-btn">Reveal hidden card</button>
-              <button type="button" class="btn btn-outline" id="reveal-random-btn">Random 5</button>
-            </div>
-          </div>
-
-          <div class="reveal-outcome" id="reveal-outcome" aria-live="polite" hidden></div>
-        </div>
-
-        <div class="play-message" id="play-error" role="alert" aria-live="polite"></div>
-      </section>
-
-      <!-- 3. Learn the Secret Panel (Locked Behind "Are you sure?") -->
-      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
-        <!-- Locked State -->
-        <div class="card secret-gate-card" id="secret-locked">
-          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
-          <h2>The Secret Is Locked</h2>
-          <p class="secret-gate-card__desc">
-            Want to figure out how 4 cards encode the 5th first? Once you reveal the trick, you cannot unsee it.
-          </p>
-          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
-        </div>
-
-        <!-- Confirmation Step -->
-        <div class="card secret-gate-card" id="secret-confirm" hidden>
-          <div class="secret-confirm">
-            <h2>Are you sure?</h2>
-            <p class="muted" style="margin-bottom: 0;">
-              Try another round of Decktactive if you want to spot the pattern yourself, or unlock the full mathematical explanation now.
-            </p>
-            <div class="secret-confirm__actions">
-              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
-              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Unlocked Explanation -->
-        <div id="secret-unlocked" hidden>
-          <div class="card secret-section">
-            <div class="secret-header">
-              <div>
-                <span class="badge badge--maroon">Fitch Cheney's Five Card Trick</span>
-                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
-              </div>
-              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
-            </div>
-
-            <div class="secret-grid" style="margin-bottom: 0;">
-              <div class="card card--alt">
-                <h3>How to Play Together</h3>
-                <p style="margin-bottom: 0;">
-                  One person (or the laptop) acts as the <strong>helper</strong> who sees all 5 chosen cards, selects which 1 to hide, and arranges the other 4. The <strong>partner</strong> sees only those 4 cards in order and names the hidden 5th card.
-                </p>
-              </div>
-              <div class="card card--alt">
-                <h3>Can You Win?</h3>
-                <p style="margin-bottom: 0;">
-                  This is not a game against the laptop — it is a <strong>100% deterministic encoding</strong>. For any 5 cards from a 52-card deck, the partner can always deduce the hidden card without any guessing.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card secret-section">
-            <h3>The Logic &amp; Mathematics</h3>
-            <p>
-              With 52 cards and 4 already shown, there are <span class="mono">48</span> possible hidden cards. How can the order of 3 cards (<span class="mono">3! = 6</span>) identify 1 of 48? The first card carries half the information!
-            </p>
-            <ol style="padding-left: 1.3rem; display: grid; gap: var(--space-2); margin-bottom: var(--space-4);">
-              <li><strong>Pigeonhole Principle:</strong> There are 5 cards and only 4 suits, so at least 2 cards share a suit.</li>
-              <li><strong>Modular Clock (13 ranks, A follows K):</strong> Around a 13-rank circle, any two distinct ranks are between <span class="mono">1</span> and <span class="mono">6</span> steps apart in one clockwise direction (<span class="mono">d + (13 − d) = 13</span>). Place the starting card <strong>1st</strong> and hide the card <span class="mono">1..6</span> ranks ahead.</li>
-              <li><strong>6 Permutations of the Other 3 Cards:</strong> Order the remaining 3 cards from lowest to highest rank (breaking rank ties by <span class="mono">♣ &lt; ♦ &lt; ♥ &lt; ♠</span>) as <strong>Low (L)</strong>, <strong>Middle (M)</strong>, and <strong>High (H)</strong>.</li>
-            </ol>
-
-            <table class="secret-table" aria-label="Permutation encoding table">
-              <thead>
-                <tr>
-                  <th>Steps Ahead</th>
-                  <th>Order of Cards 2, 3, 4</th>
-                  <th>Example (if L=4♣, M=9♠, H=K♦)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="mono">+1</td><td class="mono">LMH</td><td class="mono">4♣, 9♠, K♦</td></tr>
-                <tr><td class="mono">+2</td><td class="mono">LHM</td><td class="mono">4♣, K♦, 9♠</td></tr>
-                <tr><td class="mono">+3</td><td class="mono">MLH</td><td class="mono">9♠, 4♣, K♦</td></tr>
-                <tr><td class="mono">+4</td><td class="mono">MHL</td><td class="mono">9♠, K♦, 4♣</td></tr>
-                <tr><td class="mono">+5</td><td class="mono">HLM</td><td class="mono">K♦, 4♣, 9♠</td></tr>
-                <tr><td class="mono">+6</td><td class="mono">HML</td><td class="mono">K♦, 9♠, 4♣</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="card secret-section">
-            <div class="stage-bar">
-              <div>
-                <h3 style="margin-bottom: 4px;">Step-by-Step Worked Example</h3>
-                <span class="badge badge--navy" id="step-counter">Step 1 of 4</span>
-              </div>
-              <div class="stage-actions">
-                <button type="button" class="btn btn-outline" id="use-sample-hand-btn">Sample hand</button>
-                <button type="button" class="btn btn-outline" id="use-last-hand-btn" disabled>Use my last hand</button>
-              </div>
-            </div>
-
-            <div class="step-box">
-              <div id="step-visual"></div>
-              <p id="step-text" style="margin-bottom: 0;"></p>
-            </div>
-
-            <div class="stepper-controls">
-              <div class="stage-actions">
-                <button type="button" class="btn btn-outline" id="step-prev-btn">Previous</button>
-                <button type="button" class="btn btn-secondary" id="step-next-btn">Next step</button>
-              </div>
-              <button type="button" class="btn btn-primary" id="step-auto-btn">Auto-play</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Real-World Connection</h3>
-            <p style="margin-bottom: 0;">
-              This trick is an early example of <strong>information theory and channel coding</strong>: by choosing which card to drop and encoding data in the <em>ordering</em> of the remaining symbols, you transmit extra bits without sending an extra symbol — the same mathematical idea behind data compression and error-correcting codes.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+      <div class="secret-inline-banner" id="fc5-banner" hidden>
+        <p><strong id="fc5-banner-title">Card revealed!</strong> Discover Fitch Cheney’s pigeonhole &amp; permutation code.</p>
+        <button type="button" class="key primary" id="fc5-open-secret">Learn the secret →</button>
+      </div>
+    </section>
   </main>
 
-  <div id="site-footer-host"></div>
+  <div id="qed-dialog-host"></div>
 
-  <script src="../../shared/js/animate.js"></script>
-  <script src="../../shared/js/shell.js"></script>
-  <script src="../../shared/js/secret-gate.js"></script>
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <script src="../../shared/cartridge/catalog.js"></script>
+  <script src="../../shared/js/qrcode.js"></script>
+  <script src="../../shared/js/qr-render.js"></script>
+  <script src="../../shared/cartridge/game-shell.js"></script>
+  <script>
+    window.QED_PAGE_SHELL = window.QEDShell.mount({ rootPath: '../..', gameId: '06' });
+  </script>
+  <script defer src="../../shared/cartridge/assets/sound/bank.js"></script>
+  <script defer src="../../shared/cartridge/audio.js"></script>
+  <script defer src="../../shared/cartridge/motion.js"></script>
+  <script defer src="../../shared/cartridge/proofs.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>

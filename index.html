@@ -2,347 +2,118 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maths Magic Stall · National Mathematics Day 2026 · SESTECH</title>
-  <link rel="stylesheet" href="shared/css/fonts.css">
-  <link rel="stylesheet" href="shared/css/theme.css">
-  <link rel="stylesheet" href="shared/css/shell.css">
-  <style>
-    .hub-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-6);
-      flex-wrap: wrap;
-      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
-      margin-bottom: var(--space-5);
-    }
-
-    .hub-hero__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      margin-top: var(--space-5);
-    }
-
-    .hub-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
-    }
-
-    .hub-search {
-      flex: 1 1 260px;
-      max-width: 420px;
-      min-height: 46px;
-      padding: 0.65rem 1rem;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      font-family: var(--font-body);
-      font-size: var(--text-sm);
-      color: var(--color-text);
-    }
-
-    .hub-search:focus {
-      outline: 3px solid var(--color-secondary-soft);
-      border-color: var(--color-secondary);
-    }
-
-    .hub-count {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      font-weight: 600;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: var(--space-5);
-    }
-
-    .game-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: var(--space-4);
-      padding: var(--space-5);
-      transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-    }
-
-    .game-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .game-card__top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-      margin-bottom: var(--space-3);
-    }
-
-    .game-card__num {
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 700;
-      color: var(--color-primary);
-      background: var(--color-primary-soft);
-      padding: 0.25rem 0.6rem;
-      border-radius: var(--radius-pill);
-    }
-
-    .game-card__title {
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-2);
-    }
-
-    .game-card__desc {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      margin: 0;
-    }
-
-    .game-card__actions {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-      padding-top: var(--space-2);
-      border-top: 1px solid var(--color-border);
-    }
-
-    .game-card__play {
-      flex: 1 1 auto;
-    }
-
-    .qr-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 36, 64, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-4);
-      z-index: 100;
-    }
-
-    .qr-modal-backdrop[hidden] {
-      display: none;
-    }
-
-    .qr-modal {
-      width: 100%;
-      max-width: 400px;
-      text-align: center;
-      position: relative;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .qr-modal__svg {
-      width: 240px;
-      height: 240px;
-      margin: var(--space-4) auto;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    .qr-modal__svg svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .qr-modal__url {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--color-text-muted);
-      word-break: break-all;
-      background: var(--color-bg-alt);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-sm);
-      margin-bottom: var(--space-4);
-    }
-
-    .qr-modal__actions {
-      display: flex;
-      gap: var(--space-2);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e5e6e2">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131616'/%3E%3Crect x='7' y='13' width='18' height='6' fill='%23ff5624'/%3E%3Crect x='20' y='8' width='5' height='5' fill='%23ff5624'/%3E%3C/svg%3E">
+  <title>Q.E.D Crew · National Mathematics Day 2026</title>
+  <meta name="description" content="Explore 9 interactive mathematics games, puzzles, and paradoxes for National Mathematics Day 2026 (22 December).">
+  <link rel="stylesheet" href="shared/cartridge/cartridge.css">
+  <link rel="stylesheet" href="shared/cartridge/motion.css">
+  <link rel="stylesheet" href="shared/cartridge/welcome.css">
+  <link rel="stylesheet" href="shared/cartridge/extensions.css">
+  <script defer src="shared/cartridge/catalog.js"></script>
+  <script defer src="shared/js/qrcode.js"></script>
+  <script defer src="shared/js/qr-render.js"></script>
+  <script defer src="shared/cartridge/assets/sound/bank.js"></script>
+  <script defer src="shared/cartridge/audio.js"></script>
+  <script defer src="shared/cartridge/motion.js"></script>
+  <script defer src="shared/cartridge/welcome.js"></script>
+  <script defer src="shared/cartridge/launcher.js"></script>
 </head>
 <body>
-  <div id="site-header-host"></div>
-
-  <main class="site-main">
-    <div class="container">
-      <section class="card hub-hero" aria-labelledby="hub-title">
-        <div style="flex: 1 1 420px;">
-          <span class="badge badge--navy" style="margin-bottom: var(--space-3);">9 Interactive Maths Exhibits</span>
-          <h1 id="hub-title">Maths Magic &amp; Paradoxes</h1>
-          <p class="muted" style="max-width: 56ch; margin-bottom: 0;">
-            Explore 9 hands-on mathematical tricks, strategy games, and puzzles for National Mathematics Day 2026. Pick any game below to play on your device or open its QR code.
-          </p>
-          <div class="hub-hero__actions">
-            <a class="btn btn-primary" href="#games-list">Browse 9 Games</a>
-            <a class="btn btn-outline" href="shared/national-mathematics-day.html">About Ramanujan</a>
-          </div>
-        </div>
-      </section>
-
-      <div class="hub-toolbar" id="games-list">
-        <input
-          type="search"
-          id="game-search"
-          class="hub-search"
-          placeholder="Search games or topics (e.g. cards, binary, Ramanujan)..."
-          aria-label="Filter games"
-        >
-        <span class="hub-count" id="game-count" aria-live="polite">Showing 9 of 9 games</span>
+  <section id="welcome" aria-label="Q.E.D Crew welcome" hidden>
+    <div class="splash-shell">
+      <div class="splash-top">
+        <div class="splash-event"><i aria-hidden="true"></i><span>National Mathematics Day 2026</span></div>
+        <button type="button" id="startSound" aria-label="Start with sound effects and music" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="loud" d="M16.3 8a6.4 6.4 0 0 1 0 8m2.7-11a10 10 0 0 1 0 14"/><path class="quiet" d="m17 10 5 5m0-5-5 5"/></svg>
+          <span>Sound on</span>
+        </button>
       </div>
-
-      <section class="games-grid" id="games-grid" aria-label="Interactive Mathematics Games"></section>
+      <div class="universe" aria-hidden="true">
+        <svg class="paths" viewBox="0 0 1200 720" preserveAspectRatio="none">
+          <g transform="rotate(-16 600 360)"><ellipse cx="600" cy="360" rx="617" ry="218"/><circle cx="27" cy="441" r="5"/><circle cx="853" cy="161.2" r="4"/></g>
+          <g transform="rotate(14 600 360)"><ellipse cx="600" cy="360" rx="558" ry="286" stroke-dasharray="5 6"/><circle cx="390" cy="95" r="3.8"/><circle cx="884" cy="606" r="4"/></g>
+        </svg>
+        <div class="glyphs"><b>π</b><b>∑</b><b>÷</b><b>∞</b><b>√</b><b>+</b><b>×</b><b>∫</b></div>
+        <div class="sky-carts"></div>
+      </div>
+      <div class="splash-center">
+        <h1 class="splash-mark" aria-label="Q.E.D Crew">
+          <svg class="initials" viewBox="0 0 552 155" aria-hidden="true">
+            <g fill-rule="evenodd">
+              <path d="M66 0C23 0 0 24 0 68s23 68 66 68c4 0 8 0 12-1l11 20h39l-18-31c15-11 23-30 23-56C133 24 110 0 66 0Zm0 30c22 0 31 13 31 38 0 11-2 19-5 25l-10-18H47l18 31C45 105 36 93 36 68c0-25 9-38 30-38Z"/>
+              <circle cx="179" cy="116" r="18"/>
+              <path d="M229 3h100v29h-65v21h59v28h-59v23h67v29H229Z"/>
+              <circle cx="380" cy="116" r="18"/>
+              <path d="M414 3h61c46 0 72 22 72 65 0 42-26 65-72 65h-61ZM450 33v70h23c25 0 37-9 37-35 0-27-12-35-37-35Z"/>
+            </g>
+          </svg>
+          <span class="orange-rule"></span><span class="crew-type">CREW</span>
+        </h1>
+        <button class="key primary" id="start" type="button"><span>Press Start</span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="splash-foot"><span><i></i>22 December 2026</span><span>09 Cartridges<b aria-hidden="true"></b></span></div>
     </div>
+  </section>
+
+  <header class="top" hidden>
+    <div class="wrapper bar">
+      <a class="brand" href="index.html" aria-label="Q.E.D Crew · Replay welcome">Q.E.D<span></span><small>CREW</small></a>
+      <button type="button" class="event" id="event">National Mathematics Day 2026</button>
+      <nav aria-label="Arena">
+        <button type="button" id="all" aria-label="All games"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg><span>Games</span></button>
+        <button type="button" id="qr" aria-label="Game QR codes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h2v2h-2zM18 11v4M12 18h6"/></svg><span>QR</span></button>
+        <button type="button" id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z"/><path class="off" d="m14 8 4 4m0-4-4 4"/><path class="on" d="M14 7q3 3 0 6M17 4q5 6 0 12"/></svg><span>Sound off</span></button>
+        <button type="button" id="mixer" title="Sound studio" aria-label="Sound studio"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2"/><circle cx="12" cy="15" r="2"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main hidden>
+    <section id="home" aria-label="Choose a game">
+      <div class="wrapper title">
+        <h1 tabindex="-1">Pick a cartridge<span>.</span></h1>
+        <div class="count"><b id="num">01</b> / 09</div>
+      </div>
+      <div id="stage" aria-label="Cartridge carousel" role="group">
+        <div class="bay"></div>
+        <div id="rack"></div>
+        <div class="lip"></div>
+      </div>
+      <div class="wrapper controls">
+        <button type="button" data-move="-1" class="key prev" aria-label="Previous game">←</button>
+        <button type="button" data-move="1" class="key next" aria-label="Next game">→</button>
+        <div class="numbers" role="group" aria-label="Game number"></div>
+        <div class="current" aria-live="polite" aria-atomic="true"><small></small><strong></strong></div>
+        <a class="key primary play" id="launch" href="games/6174/index.html">Insert &amp; play <span>▶</span></a>
+      </div>
+    </section>
   </main>
 
-  <div id="site-footer-host"></div>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <form method="dialog"><button type="submit" aria-label="Close" class="close">×</button></form>
+    <h2 id="panelTitle"></h2>
+    <div id="panelBody"></div>
+  </dialog>
 
-  <div class="qr-modal-backdrop" id="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
-    <div class="card qr-modal">
-      <h3 id="qr-modal-title" style="margin-bottom: var(--space-1);">Game QR Code</h3>
-      <p class="muted" id="qr-modal-topic" style="font-size: var(--text-xs); margin-bottom: 0;"></p>
-      <div class="qr-modal__svg" id="qr-modal-svg"></div>
-      <div class="qr-modal__url" id="qr-modal-url"></div>
-      <div class="qr-modal__actions">
-        <button type="button" class="btn btn-secondary" id="qr-modal-download">Download PNG</button>
-        <button type="button" class="btn btn-outline" id="qr-modal-close">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="shared/js/shell.js?v=4"></script>
-  <script src="shared/js/games-catalog.js?v=4"></script>
-  <script src="shared/js/qrcode.js"></script>
-  <script src="shared/js/qr-render.js"></script>
-  <script>
-    (function () {
-      'use strict';
-
-      window.MathsDayShell.mountShell({ rootPath: '.', isHubPage: true });
-
-      var catalog = window.MathsDayCatalog;
-      var qrHelper = window.MathsDayQr;
-      var baseUrl = qrHelper.detectCurrentBaseUrl() || catalog.GITHUB_PAGES_URL;
-
-      var gridEl = document.getElementById('games-grid');
-      var searchEl = document.getElementById('game-search');
-      var countEl = document.getElementById('game-count');
-
-      var modalBackdrop = document.getElementById('qr-modal');
-      var modalTitle = document.getElementById('qr-modal-title');
-      var modalTopic = document.getElementById('qr-modal-topic');
-      var modalSvg = document.getElementById('qr-modal-svg');
-      var modalUrl = document.getElementById('qr-modal-url');
-      var modalDownload = document.getElementById('qr-modal-download');
-      var modalClose = document.getElementById('qr-modal-close');
-      var activeQr = { url: '', slug: '' };
-
-      function openQrModal(game) {
-        var gameUrl = baseUrl + 'games/' + game.slug + '/';
-        activeQr = { url: gameUrl, slug: game.slug };
-        modalTitle.textContent = game.number + ' · ' + game.title;
-        modalTopic.textContent = game.topic;
-        modalSvg.innerHTML = qrHelper.buildQrSvgString(gameUrl);
-        modalUrl.textContent = gameUrl;
-        modalBackdrop.hidden = false;
-        modalClose.focus();
-      }
-
-      function closeQrModal() {
-        modalBackdrop.hidden = true;
-      }
-
-      modalClose.addEventListener('click', closeQrModal);
-      modalBackdrop.addEventListener('click', function (e) {
-        if (e.target === modalBackdrop) {
-          closeQrModal();
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !modalBackdrop.hidden) {
-          closeQrModal();
-        }
-      });
-      modalDownload.addEventListener('click', function () {
-        if (activeQr.url) {
-          qrHelper.downloadQrPng(activeQr.url, activeQr.slug + '-qr.png', 600);
-        }
-      });
-
-      function renderGames(filterText) {
-        var q = String(filterText || '').trim().toLowerCase();
-        var filtered = catalog.GAMES.filter(function (g) {
-          if (!q) return true;
-          return (
-            g.title.toLowerCase().indexOf(q) !== -1 ||
-            g.topic.toLowerCase().indexOf(q) !== -1 ||
-            g.challenge.toLowerCase().indexOf(q) !== -1 ||
-            g.slug.toLowerCase().indexOf(q) !== -1
-          );
-        });
-
-        countEl.textContent = 'Showing ' + filtered.length + ' of ' + catalog.GAMES.length + ' games';
-
-        if (filtered.length === 0) {
-          gridEl.innerHTML =
-            '<div class="card" style="grid-column: 1 / -1; text-align: center;">' +
-              '<p class="muted" style="margin: 0;">No games matched "' + qrHelper.escapeHtml(filterText) + '".</p>' +
-            '</div>';
-          return;
-        }
-
-        gridEl.innerHTML = filtered.map(function (g) {
-          return (
-            '<article class="card game-card">' +
-              '<div>' +
-                '<div class="game-card__top">' +
-                  '<span class="game-card__num">#' + g.number + '</span>' +
-                  '<span class="badge badge--navy">' + qrHelper.escapeHtml(g.topic) + '</span>' +
-                '</div>' +
-                '<h2 class="game-card__title">' + qrHelper.escapeHtml(g.title) + '</h2>' +
-                '<p class="game-card__desc">' + qrHelper.escapeHtml(g.challenge) + '</p>' +
-              '</div>' +
-              '<div class="game-card__actions">' +
-                '<a class="btn btn-primary game-card__play" href="games/' + g.slug + '/index.html">Play Game &rarr;</a>' +
-                '<button type="button" class="btn btn-outline" data-qr-slug="' + g.slug + '" aria-label="Show QR code for ' + qrHelper.escapeHtml(g.title) + '">QR</button>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
-      }
-
-      gridEl.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-qr-slug]');
-        if (!btn) return;
-        var slug = btn.getAttribute('data-qr-slug');
-        var game = catalog.GAMES.find(function (g) { return g.slug === slug; });
-        if (game) {
-          openQrModal(game);
-        }
-      });
-
-      searchEl.addEventListener('input', function () {
-        renderGames(searchEl.value);
-      });
-
-      renderGames('');
-    })();
-  </script>
+  <noscript>
+    <main style="padding: 24px; max-width: 720px; margin: auto;">
+      <h1>Q.E.D Crew · National Mathematics Day 2026</h1>
+      <p>Pick a game to play (22 December 2026):</p>
+      <ul>
+        <li><a href="games/6174/index.html">01 · The Black Hole Number</a></li>
+        <li><a href="games/interstellar-time/index.html">02 · Interstellar Time</a></li>
+        <li><a href="games/nim/index.html">03 · Last Stone Standing</a></li>
+        <li><a href="games/hidden-digit/index.html">04 · Digit Houdini</a></li>
+        <li><a href="games/flipped-card/index.html">05 · Whodunit Square</a></li>
+        <li><a href="games/five-cards/index.html">06 · Decktactive</a></li>
+        <li><a href="games/mind-reader/index.html">07 · Beat the Oracle</a></li>
+        <li><a href="games/21-cards/index.html">08 · Find Me</a></li>
+        <li><a href="games/chaos-game/index.html">09 · Chaosmos</a></li>
+      </ul>
+      <p><a href="qr-codes.html">QR Codes Directory</a> · <a href="shared/national-mathematics-day.html">About Ramanujan</a></p>
+    </main>
+  </noscript>
 </body>
 </html>

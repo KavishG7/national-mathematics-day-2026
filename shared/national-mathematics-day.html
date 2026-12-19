@@ -2,195 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>National Mathematics Day 2026 · Srinivasa Ramanujan</title>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/shell.css">
-  <style>
-    .nmd-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-5);
-      flex-wrap: wrap;
-      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
-      margin-bottom: var(--space-5);
-    }
-
-    .nmd-hero__copy {
-      flex: 1 1 360px;
-    }
-
-    .nmd-hero__date {
-      font-family: var(--font-mono);
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-      font-weight: 700;
-      color: var(--color-primary);
-      text-align: right;
-    }
-
-    .nmd-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: var(--space-5);
-      margin-bottom: var(--space-6);
-    }
-
-    .nmd-facts {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: var(--space-3);
-    }
-
-    .nmd-facts li {
-      padding: var(--space-3) var(--space-4);
-      background-color: var(--color-bg-alt);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    .taxicab-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      padding: var(--space-5);
-      background-color: var(--color-bg-alt);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      margin-bottom: var(--space-4);
-      text-align: center;
-    }
-
-    .taxicab-box__eq {
-      font-family: var(--font-mono);
-      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
-      font-weight: 700;
-      color: var(--color-secondary-dark);
-    }
-
-    .taxicab-box__highlight {
-      color: var(--color-primary);
-    }
-
-    .stories-header {
-      margin-bottom: var(--space-4);
-    }
-
-    .stories-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: var(--space-5);
-    }
-
-    .story-card {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      padding: var(--space-5);
-    }
-
-    .story-card__tag {
-      align-self: flex-start;
-    }
-
-    .story-card__title {
-      font-size: var(--text-lg);
-      margin: 0;
-    }
-
-    .story-card__body {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      margin: 0;
-    }
-
-    .rating-list {
-      list-style: none;
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      display: grid;
-      gap: var(--space-2);
-    }
-
-    .rating-row {
-      display: grid;
-      grid-template-columns: 118px 1fr 38px;
-      align-items: center;
-      gap: var(--space-2);
-      font-size: var(--text-xs);
-    }
-
-    .rating-bar-bg {
-      height: 10px;
-      border-radius: var(--radius-pill);
-      background-color: var(--color-bg-alt);
-      border: 1px solid var(--color-border);
-      overflow: hidden;
-    }
-
-    .rating-bar-fill {
-      height: 100%;
-      border-radius: var(--radius-pill);
-      background-color: var(--color-secondary);
-    }
-
-    .rating-bar-fill--top {
-      background-color: var(--color-primary);
-    }
-
-    .rating-score {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      text-align: right;
-      color: var(--color-secondary-dark);
-    }
-
-    .nmd-actions {
-      margin-top: var(--space-6);
-      display: flex;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 720px) {
-      .nmd-hero__date {
-        text-align: left;
-      }
-
-      .nmd-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e5e6e2">
+  <title>National Mathematics Day 2026 · Srinivasa Ramanujan · Q.E.D Crew</title>
+  <link rel="stylesheet" href="cartridge/cartridge.css">
+  <link rel="stylesheet" href="cartridge/motion.css">
+  <link rel="stylesheet" href="cartridge/extensions.css">
 </head>
 <body>
-  <div id="site-header-host"></div>
+  <div id="qed-header-host"></div>
 
-  <main class="site-main">
-    <div class="container">
-      <section class="card nmd-hero">
-        <div class="nmd-hero__copy">
-          <span class="badge badge--maroon">National Mathematics Day 2026</span>
-          <h1 style="margin-top: var(--space-3);">Celebrating Srinivasa Ramanujan</h1>
-          <p class="muted" style="margin-bottom: 0;">
-            Celebrated on 22 December, the birth anniversary of Srinivasa Ramanujan (born 1887 in Erode, died 1920).
-          </p>
+  <main class="page-shell">
+    <div class="wrapper">
+      <section class="case page-hero">
+        <div style="flex:1 1 360px;">
+          <span class="badge-pill">National Mathematics Day 2026</span>
+          <h1>Srinivasa Ramanujan<span style="color:var(--accent)">.</span></h1>
+          <p>Celebrated on 22 December, the birth anniversary of Srinivasa Ramanujan (born 1887 in Erode, died 1920).</p>
         </div>
-        <div class="nmd-hero__date">
-          <div>22 · 12 · 1887</div>
-          <div class="muted" style="font-family: var(--font-body); font-size: var(--text-xs); font-weight: 500;">
-            First observed in 2012
-          </div>
+        <div class="nmd-date-stamp">
+          22 · 12 · 1887
+          <small>FIRST OBSERVED IN 2012</small>
         </div>
       </section>
 
       <div class="nmd-grid">
-        <section class="card">
+        <section class="case nmd-card">
           <h2>About National Mathematics Day</h2>
           <ul class="nmd-facts">
             <li>Celebrated on <strong>22 December</strong>, the birth anniversary of <strong>Srinivasa Ramanujan</strong> (born 1887 in Erode, died 1920).</li>
@@ -200,131 +37,107 @@
           </ul>
         </section>
 
-        <section class="card">
+        <section class="case nmd-card">
           <h2>1729 · The Famous Taxi Story</h2>
           <div class="taxicab-box" aria-label="1729 as the sum of two cubes in two ways">
-            <span class="taxicab-box__eq">
-              <span class="taxicab-box__highlight">1729</span> = 1&sup3; + 12&sup3; = 9&sup3; + 10&sup3;
-            </span>
+            <span>1729</span> = 1&sup3; + 12&sup3; = 9&sup3; + 10&sup3;
           </div>
-
-          <p style="font-size: var(--text-sm); margin-bottom: 0;">
+          <p>
             When G. H. Hardy visited Ramanujan in a London hospital, he remarked that his taxicab number,
-            <strong class="mono">1729</strong>, seemed "rather dull." Ramanujan replied on the spot:
+            <strong>1729</strong>, seemed "rather dull." Ramanujan replied on the spot:
             <em>"No, it is a very interesting number; it is the smallest number expressible as the sum of two cubes in two different ways."</em>
           </p>
         </section>
       </div>
 
       <section aria-labelledby="fun-facts-heading">
-        <div class="stories-header">
-          <span class="badge badge--navy" style="margin-bottom: var(--space-2);">Behind the Genius</span>
-          <h2 id="fun-facts-heading" style="margin-bottom: var(--space-1);">Fun Facts &amp; Unbelievable Stories</h2>
-          <p class="muted" style="margin-bottom: 0;">
-            Real moments from Ramanujan's life that sound almost too wild to be true.
-          </p>
-        </div>
+        <h2 id="fun-facts-heading" style="font:700 clamp(26px,3vw,38px) var(--heading);letter-spacing:-.04em;">Fun Facts &amp; Unbelievable Stories</h2>
+        <p style="color:#363c3a;margin-top:6px;">Real moments from Ramanujan's life that sound almost too wild to be true.</p>
 
         <div class="stories-grid">
-          <article class="card story-card">
-            <span class="badge badge--navy story-card__tag">College Years</span>
-            <h3 class="story-card__title">Failed College Because of Maths</h3>
-            <p class="story-card__body">
-              Ramanujan was so obsessed with mathematics that he neglected and failed his other college subjects (like English, physiology, and Sanskrit), lost his scholarship, and never earned an Indian college degree — yet went on to become a Fellow of the Royal Society in London.
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">College Years</span>
+            <h3>Failed College Because of Maths</h3>
+            <p>Ramanujan was so obsessed with mathematics that he neglected and failed his other college subjects (like English, physiology, and Sanskrit), lost his scholarship, and never earned an Indian college degree — yet went on to become a Fellow of the Royal Society in London.</p>
           </article>
 
-          <article class="card story-card">
-            <span class="badge badge--navy story-card__tag">The Notebooks</span>
-            <h3 class="story-card__title">Worked on a Slate, Kept Only Answers</h3>
-            <p class="story-card__body">
-              Paper was too expensive for his family, so he solved long calculations on a chalk slate, wiped the steps off with his elbow, and wrote only the final results in his notebooks — leaving mathematicians decades of detective work to reconstruct the proofs.
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">The Notebooks</span>
+            <h3>Worked on a Slate, Kept Only Answers</h3>
+            <p>Paper was too expensive for his family, so he solved long calculations on a chalk slate, wiped the steps off with his elbow, and wrote only the final results in his notebooks — leaving mathematicians decades of detective work to reconstruct the proofs.</p>
           </article>
 
-          <article class="card story-card">
-            <span class="badge badge--navy story-card__tag">1913 Letter</span>
-            <h3 class="story-card__title">The Letter Hardy Almost Trashed</h3>
-            <p class="story-card__body">
-              Working as a shipping clerk in Madras, Ramanujan mailed 120 unproven theorems to Cambridge professor G. H. Hardy. Hardy first suspected a crank or hoax, then stayed up past midnight with J. E. Littlewood and realized he had discovered a towering genius.
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">1913 Letter</span>
+            <h3>The Letter Hardy Almost Trashed</h3>
+            <p>Working as a shipping clerk in Madras, Ramanujan mailed 120 unproven theorems to Cambridge professor G. H. Hardy. Hardy first suspected a crank or hoax, then stayed up past midnight with J. E. Littlewood and realized he had discovered a towering genius.</p>
           </article>
 
-          <article class="card story-card">
-            <span class="badge badge--maroon story-card__tag">0–100 Scale</span>
-            <h3 class="story-card__title">Hardy's "100 out of 100" Talent Score</h3>
-            <p class="story-card__body">
-              G. H. Hardy once rated mathematicians on a private 0–100 scale of pure natural talent:
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">0–100 Scale</span>
+            <h3>Hardy's "100 out of 100" Talent Score</h3>
+            <p>G. H. Hardy once rated mathematicians on a private 0–100 scale of pure natural talent:</p>
             <ul class="rating-list" aria-label="Hardy's talent ratings">
               <li class="rating-row">
                 <span><strong>Ramanujan</strong></span>
-                <div class="rating-bar-bg"><div class="rating-bar-fill rating-bar-fill--top" style="width: 100%;"></div></div>
-                <span class="rating-score" style="color: var(--color-primary);">100</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill rating-bar-fill--top" style="width:100%;"></div></div>
+                <span style="text-align:right;font-weight:700;color:#b4310c;">100</span>
               </li>
               <li class="rating-row">
                 <span>David Hilbert</span>
-                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 80%;"></div></div>
-                <span class="rating-score">80</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:80%;"></div></div>
+                <span style="text-align:right;">80</span>
               </li>
               <li class="rating-row">
                 <span>J. E. Littlewood</span>
-                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 30%;"></div></div>
-                <span class="rating-score">30</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:30%;"></div></div>
+                <span style="text-align:right;">30</span>
               </li>
               <li class="rating-row">
                 <span>G. H. Hardy</span>
-                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 25%;"></div></div>
-                <span class="rating-score">25</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:25%;"></div></div>
+                <span style="text-align:right;">25</span>
               </li>
             </ul>
           </article>
 
-          <article class="card story-card">
-            <span class="badge badge--navy story-card__tag">1976 Discovery</span>
-            <h3 class="story-card__title">The "Lost Notebook" in a Forgotten Box</h3>
-            <p class="story-card__body">
-              Fifty-six years after Ramanujan passed away at age 32, mathematician George Andrews opened a dusty box at Trinity College library and found loose sheets packed with over 600 of Ramanujan's final formulas — ideas now used even in studying black holes.
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">1976 Discovery</span>
+            <h3>The "Lost Notebook" in a Forgotten Box</h3>
+            <p>Fifty-six years after Ramanujan passed away at age 32, mathematician George Andrews opened a dusty box at Trinity College library and found loose sheets packed with over 600 of Ramanujan's final formulas — ideas now used even in studying black holes.</p>
           </article>
 
-          <article class="card story-card">
-            <span class="badge badge--navy story-card__tag">Inspiration</span>
-            <h3 class="story-card__title">Equations Seen in Dreams</h3>
-            <p class="story-card__body">
-              Ramanujan often credited his flashes of insight to his family goddess Namagiri, saying formulas appeared to him in dreams. As he famously put it: <em>"An equation for me has no meaning, unless it represents a thought of God."</em>
-            </p>
+          <article class="case story-card">
+            <span class="story-tag">Inspiration</span>
+            <h3>Equations Seen in Dreams</h3>
+            <p>Ramanujan often credited his flashes of insight to his family goddess Namagiri, saying formulas appeared to him in dreams. As he famously put it: <em>"An equation for me has no meaning, unless it represents a thought of God."</em></p>
           </article>
         </div>
       </section>
 
-      <div class="nmd-actions" id="back-actions">
-        <button type="button" class="btn btn-secondary" id="go-back-btn" hidden>&larr; Back to game</button>
-        <a class="btn btn-outline" href="../index.html">Browse All 9 Games</a>
+      <div class="game-controls-row" style="margin-top:28px;">
+        <button type="button" class="key" id="go-back-btn" hidden>← Back to game</button>
+        <a class="key primary" href="../index.html">Browse all 9 cartridges →</a>
       </div>
     </div>
   </main>
 
-  <div id="site-footer-host"></div>
+  <div id="qed-dialog-host"></div>
 
-  <script src="js/animate.js"></script>
-  <script src="js/shell.js"></script>
+  <script src="cartridge/catalog.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/qr-render.js"></script>
+  <script src="cartridge/game-shell.js"></script>
   <script>
-    (function () {
-      window.MathsDayShell.mountShell({
-        rootPath: '..',
-        ramanujanHref: 'national-mathematics-day.html',
-        isRamanujanPage: true
-      });
-
-      if (window.history.length > 1) {
-        var backBtn = document.getElementById('go-back-btn');
-        backBtn.hidden = false;
-        backBtn.addEventListener('click', function () {
-          window.history.back();
-        });
-      }
-    })();
+    window.QEDShell.mount({ rootPath: '..' });
+    if (window.history.length > 1) {
+      var backBtn = document.getElementById('go-back-btn');
+      backBtn.hidden = false;
+      backBtn.addEventListener('click', function () { window.history.back(); });
+    }
   </script>
+  <script defer src="cartridge/assets/sound/bank.js"></script>
+  <script defer src="cartridge/audio.js"></script>
+  <script defer src="cartridge/motion.js"></script>
 </body>
 </html>

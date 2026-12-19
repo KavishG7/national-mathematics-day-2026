@@ -19,6 +19,7 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.woff2': 'font/woff2',
@@ -42,6 +43,12 @@ const server = http.createServer((req, res) => {
   if (!target) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
+    return;
+  }
+
+  if (req.url === '/favicon.ico') {
+    res.writeHead(204);
+    res.end();
     return;
   }
 

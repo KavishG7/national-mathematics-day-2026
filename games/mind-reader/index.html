@@ -2,233 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Beat the Oracle · National Mathematics Day 2026</title>
-  <link rel="stylesheet" href="../../shared/css/fonts.css">
-  <link rel="stylesheet" href="../../shared/css/theme.css">
-  <link rel="stylesheet" href="../../shared/css/shell.css">
-  <link rel="stylesheet" href="../../shared/css/game.css">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e5e6e2">
+  <title>Beat the Oracle · Q.E.D Crew · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
+  <link rel="stylesheet" href="../../shared/cartridge/motion.css">
+  <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
 </head>
 <body>
-  <div id="site-header-host"></div>
+  <div id="qed-header-host"></div>
 
-  <main class="site-main">
-    <div class="container">
-      <!-- 1. Hero -->
-      <section class="card game-hero" aria-labelledby="game-title">
-        <div>
-          <div class="game-hero__eyebrow">
-            <span class="badge badge--navy">Probability &amp; Human Randomness</span>
+  <main>
+    <section class="wrapper" id="game">
+      <div class="detail">
+        <a id="back" data-all-games href="../../index.html">← All games</a>
+        <span id="slug">07 / Prediction</span>
+        <button type="button" id="reset">↻ Reset</button>
+        <button type="button" id="learn">Learn the secret</button>
+      </div>
+      <h1 tabindex="-1">Beat the Oracle</h1>
+      <p class="hint">Press F or J as randomly as you can. Keep the Oracle strictly below 50% after 100 presses to win.</p>
+
+      <div id="surface">
+        <div class="case console">
+          <section class="crt" id="mr-crt">
+            <div class="eye" id="mr-eye" aria-hidden="true"><i id="mr-pupil"></i></div>
+            <small>07 &nbsp; / &nbsp; PREDICTION</small>
+            <h2>Beat the Oracle</h2>
+            <p id="mr-status" role="status">Keep the Oracle below 50%.</p>
+
+            <div class="meter">
+              <b id="mr-accuracy">0.0%</b>
+              <progress id="mr-progress" value="0" max="100" aria-label="Oracle accuracy"></progress>
+              <span id="mr-count">0 / 100</span>
+            </div>
+
+            <div class="scoreboard" aria-label="Live score">
+              <div class="score-cell"><small>HITS</small><strong id="mr-hits">0</strong></div>
+              <div class="score-cell"><small>MISSES</small><strong id="mr-misses">0</strong></div>
+              <div class="score-cell"><small>STATUS</small><strong id="mr-lead">Waiting</strong></div>
+              <div class="score-cell"><small>GOAL</small><strong>&lt; 50%</strong></div>
+            </div>
+
+            <div class="trail" id="mr-trail" aria-label="Last ten guesses"></div>
+          </section>
+
+          <div class="keys">
+            <button type="button" class="key" data-act="F" id="press-f-btn" aria-label="Press F">F</button>
+            <button type="button" class="key primary" data-act="J" id="press-j-btn" aria-label="Press J">J</button>
           </div>
-          <h1 id="game-title">Beat the Oracle</h1>
-          <p class="game-hero__challenge">
-            Press F or J as randomly as you can — can you keep the laptop under 50% after 100 presses?
-          </p>
-          <button type="button" class="btn btn-primary" id="hero-play-btn">Play now</button>
+          <p class="game-note" style="text-align:center;">Tip: Tap the buttons or press <strong>F</strong> and <strong>J</strong> on your keyboard.</p>
         </div>
-
-        <div class="game-hero__visual" aria-hidden="true">
-          <div class="hero-gauge">
-            <div class="hero-gauge__arc"></div>
-            <div class="hero-gauge__label">50% Target</div>
-            <div class="muted" style="font-size: var(--text-xs);">Live Prediction Meter</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mode Switcher Tabs -->
-      <div class="game-tabs" role="tablist" aria-label="Game views">
-        <button
-          type="button"
-          class="game-tab"
-          id="tab-play"
-          role="tab"
-          aria-selected="true"
-          aria-controls="panel-play"
-        >
-          Play
-        </button>
-        <button
-          type="button"
-          class="game-tab"
-          id="tab-secret"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panel-secret"
-        >
-          <span id="secret-tab-icon" aria-hidden="true">🔒</span>
-          <span>Learn the secret</span>
-        </button>
       </div>
 
-      <!-- 2. Play Panel (Game First, Zero Hints About 4-Press Window) -->
-      <section class="card game-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play">
-        <div class="rules-strip" aria-label="Rules">
-          <ol class="rules-strip__list">
-            <li>Press <strong>F</strong> or <strong>J</strong> on your keyboard (or tap the buttons below) as randomly as you can.</li>
-            <li>Before each press is recorded, the laptop makes a prediction and updates its live accuracy.</li>
-            <li>Stay strictly under <strong>50%</strong> after <strong>100 presses</strong> to beat the laptop.</li>
-          </ol>
-        </div>
-
-        <div class="meter-panel">
-          <div class="meter-header">
-            <div>
-              <div class="meter-score" id="mr-accuracy" aria-live="polite">0%</div>
-              <div class="meter-fraction" id="mr-fraction">Laptop guessed 0 of 0</div>
-            </div>
-            <div class="stage-actions">
-              <span class="badge badge--navy" id="mr-meter-badge">Waiting for press</span>
-              <button type="button" class="btn btn-outline" id="mr-reset-btn">Play again</button>
-            </div>
-          </div>
-
-          <div class="meter-track-wrap">
-            <span class="meter-threshold">50%</span>
-            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mr-meter-fill-track">
-              <div class="meter-fill" id="mr-meter-fill"></div>
-            </div>
-          </div>
-
-          <div class="meter-legend">
-            <span>0% · You beat it</span>
-            <span>100% · Laptop reads you</span>
-          </div>
-
-          <div class="challenge-bar">
-            <span class="mono" style="font-size: var(--text-sm); font-weight: 700;" id="mr-progress-count">0 / 100 presses</span>
-            <div class="challenge-track" aria-hidden="true">
-              <div class="challenge-fill" id="mr-progress-fill"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="key-pad">
-          <button type="button" class="key-btn" id="press-f-btn" aria-label="Press F">
-            <span class="key-btn__letter">F</span>
-            <span class="key-btn__hint">Tap or press key F</span>
-          </button>
-          <button type="button" class="key-btn" id="press-j-btn" aria-label="Press J">
-            <span class="key-btn__letter">J</span>
-            <span class="key-btn__hint">Tap or press key J</span>
-          </button>
-        </div>
-
-        <div class="last-guess" id="mr-last-guess" aria-live="polite"></div>
-
-        <div>
-          <div class="muted" style="font-size: var(--text-xs); font-weight: 600; margin-bottom: var(--space-2);">
-            Recent presses (green = laptop missed, red = laptop hit)
-          </div>
-          <div class="trail-row" id="mr-trail" aria-label="Recent presses"></div>
-        </div>
-
-        <div class="outcome-banner" id="mr-outcome" aria-live="polite" hidden></div>
-      </section>
-
-      <!-- 3. Learn the Secret Panel -->
-      <section class="game-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-secret" hidden>
-        <div class="card secret-gate-card" id="secret-locked">
-          <div class="secret-gate-card__icon" aria-hidden="true">🔒</div>
-          <h2>The Secret Is Locked</h2>
-          <p class="secret-gate-card__desc">
-            Finish your 100-press run first if you haven't yet — or unlock to see how the laptop spots patterns in human choices.
-          </p>
-          <button type="button" class="btn btn-primary" id="reveal-secret-btn">Reveal the secret</button>
-        </div>
-
-        <div class="card secret-gate-card" id="secret-confirm" hidden>
-          <div class="secret-confirm">
-            <h2>Are you sure?</h2>
-            <p class="muted" style="margin-bottom: 0;">
-              Try reaching 100 presses under 50% first, or unlock the prediction algorithm now.
-            </p>
-            <div class="secret-confirm__actions">
-              <button type="button" class="btn btn-primary" id="confirm-secret-btn">Yes, reveal the secret</button>
-              <button type="button" class="btn btn-outline" id="cancel-secret-btn">Keep playing</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="secret-unlocked" hidden>
-          <div class="card secret-section">
-            <div class="secret-header">
-              <div>
-                <span class="badge badge--maroon">4-Gram Pattern Prediction</span>
-                <h2 style="margin-top: var(--space-2); margin-bottom: 0;">How the Secret Works</h2>
-              </div>
-              <button type="button" class="btn btn-outline" id="hide-secret-reset-btn">Hide secret &amp; reset</button>
-            </div>
-
-            <div class="secret-grid" style="margin-bottom: 0;">
-              <div class="card card--alt">
-                <h3>How to Play</h3>
-                <p style="margin-bottom: 0;">
-                  You press <strong>F</strong> or <strong>J</strong> 100 times while trying to act completely random. Before each press is recorded, the laptop locks in a guess and tracks its cumulative accuracy.
-                </p>
-              </div>
-              <div class="card card--alt">
-                <h3>Can You Beat It?</h3>
-                <p style="margin-bottom: 0;">
-                  <strong>Yes!</strong> A genuinely random sequence (like flipping a coin for every press) averages 50% accuracy, giving you almost a 50–50 chance of finishing under 50%. Humans, however, tend to avoid long runs like <span class="mono">FFFF</span> and alternate too often — letting the laptop score 60–75%.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card secret-section">
-            <h3>The Logic &amp; Mathematics</h3>
-            <p>
-              The laptop tracks only a <strong>4-press memory window</strong>:
-            </p>
-            <ol style="padding-left: 1.3rem; display: grid; gap: var(--space-2); margin-bottom: 0;">
-              <li>Look at the string of your <strong>last 4 presses</strong> (there are <span class="mono">2⁴ = 16</span> possible 4-letter contexts).</li>
-              <li>Look up how many times you previously pressed <span class="mono">F</span> versus <span class="mono">J</span> right after that exact 4-letter window.</li>
-              <li>Predict whichever appeared more often; if tied (including unseen contexts), pick <span class="mono">F</span> or <span class="mono">J</span> at random.</li>
-              <li>Only <em>after</em> scoring the prediction, add your actual press to the count for that 4-letter context.</li>
-            </ol>
-          </div>
-
-          <div class="card secret-section">
-            <div class="stage-bar">
-              <div>
-                <h3 style="margin-bottom: 4px;">Step-by-Step Sliding Window Example</h3>
-                <span class="badge badge--navy" id="mr-step-counter">Step 1 of 4</span>
-              </div>
-            </div>
-
-            <div class="step-box">
-              <div id="mr-step-visual"></div>
-              <p id="mr-step-text" style="margin-bottom: 0;"></p>
-            </div>
-
-            <div class="stepper-controls">
-              <div class="stage-actions">
-                <button type="button" class="btn btn-outline" id="mr-step-prev">Previous</button>
-                <button type="button" class="btn btn-secondary" id="mr-step-next">Next step</button>
-              </div>
-              <button type="button" class="btn btn-primary" id="mr-step-auto">Auto-play</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Real-World Connection</h3>
-            <p style="margin-bottom: 0;">
-              Claude Shannon built an electromechanical "Mind-Reading Machine" in 1950 using this same principle. Today, <strong>N-gram Markov predictors</strong> underpin <strong>CPU branch predictors</strong> (guessing whether an `if` branch will be taken) and early statistical text prediction.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+      <div class="secret-inline-banner" id="mr-banner" hidden>
+        <p><strong id="mr-banner-title">100 presses complete!</strong> Discover how a 4-press Markov window exposes human habits.</p>
+        <button type="button" class="key primary" id="mr-open-secret">Learn the secret →</button>
+      </div>
+    </section>
   </main>
 
-  <div id="site-footer-host"></div>
+  <div id="qed-dialog-host"></div>
 
-  <script src="../../shared/js/animate.js"></script>
-  <script src="../../shared/js/shell.js"></script>
-  <script src="../../shared/js/secret-gate.js"></script>
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <script src="../../shared/cartridge/catalog.js"></script>
+  <script src="../../shared/js/qrcode.js"></script>
+  <script src="../../shared/js/qr-render.js"></script>
+  <script src="../../shared/cartridge/game-shell.js"></script>
+  <script>
+    window.QED_PAGE_SHELL = window.QEDShell.mount({ rootPath: '../..', gameId: '07' });
+  </script>
+  <script defer src="../../shared/cartridge/assets/sound/bank.js"></script>
+  <script defer src="../../shared/cartridge/audio.js"></script>
+  <script defer src="../../shared/cartridge/motion.js"></script>
+  <script defer src="../../shared/cartridge/proofs.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>

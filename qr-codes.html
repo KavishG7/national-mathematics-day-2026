@@ -2,134 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Game QR Codes · National Mathematics Day 2026 · SESTECH</title>
-  <link rel="stylesheet" href="shared/css/fonts.css">
-  <link rel="stylesheet" href="shared/css/theme.css">
-  <link rel="stylesheet" href="shared/css/shell.css">
-  <style>
-    .qr-header-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-      margin-bottom: var(--space-5);
-      background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
-    }
-
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: var(--space-5);
-    }
-
-    .qr-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: var(--space-5);
-      gap: var(--space-3);
-    }
-
-    .qr-card__header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-    }
-
-    .qr-card__num {
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 700;
-      color: var(--color-primary);
-      background: var(--color-primary-soft);
-      padding: 0.2rem 0.55rem;
-      border-radius: var(--radius-pill);
-    }
-
-    .qr-card__title {
-      font-size: var(--text-lg);
-      margin: 0;
-    }
-
-    .qr-card__box {
-      width: 196px;
-      height: 196px;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    .qr-card__box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .qr-card__url {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--color-text-muted);
-      word-break: break-all;
-      margin: 0;
-    }
-
-    .qr-card__actions {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-      justify-content: center;
-      width: 100%;
-      padding-top: var(--space-2);
-      border-top: 1px solid var(--color-border);
-    }
-
-    .qr-card__actions .btn {
-      min-height: 36px;
-      padding: 0.4rem 0.85rem;
-      font-size: var(--text-xs);
-    }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e5e6e2">
+  <title>Game QR Codes · Q.E.D Crew · National Mathematics Day 2026</title>
+  <link rel="stylesheet" href="shared/cartridge/cartridge.css">
+  <link rel="stylesheet" href="shared/cartridge/motion.css">
+  <link rel="stylesheet" href="shared/cartridge/extensions.css">
 </head>
 <body>
-  <div id="site-header-host"></div>
+  <div id="qed-header-host"></div>
 
-  <main class="site-main">
-    <div class="container">
-      <section class="card qr-header-card" aria-labelledby="qr-page-title">
+  <main class="page-shell">
+    <div class="wrapper">
+      <section class="case page-hero" aria-labelledby="qr-page-title">
         <div>
-          <span class="badge badge--navy" style="margin-bottom: var(--space-2);">9 Games · QR Directory</span>
-          <h1 id="qr-page-title" style="margin-bottom: var(--space-1);">QR Codes for Each Game</h1>
-          <p class="muted" style="max-width: 56ch; margin-bottom: 0;">
-            Scan any game's QR code below to open it on your phone, or download it as PNG or SVG.
-          </p>
+          <span class="badge-pill">9 Cartridges · QR Directory</span>
+          <h1 id="qr-page-title">Game QR codes<span style="color:var(--accent)">.</span></h1>
+          <p>Scan any cartridge QR code below to open the game directly on a phone, or download it as PNG or SVG.</p>
         </div>
-        <div>
-          <a class="btn btn-outline" href="index.html">&larr; Back to Games</a>
-        </div>
+        <a class="key" href="index.html">← All games</a>
       </section>
 
-      <section class="qr-grid" id="qr-grid" aria-label="Individual game QR codes"></section>
+      <section class="qr-dir-grid" id="qr-grid" aria-label="Individual game QR codes"></section>
     </div>
   </main>
 
-  <div id="site-footer-host"></div>
+  <div id="qed-dialog-host"></div>
 
-  <script src="shared/js/shell.js?v=4"></script>
+  <script src="shared/cartridge/catalog.js"></script>
   <script src="shared/js/games-catalog.js?v=4"></script>
   <script src="shared/js/qrcode.js"></script>
   <script src="shared/js/qr-render.js"></script>
+  <script src="shared/cartridge/game-shell.js"></script>
+  <script>
+    window.QEDShell.mount({ rootPath: '.' });
+  </script>
+  <script defer src="shared/cartridge/assets/sound/bank.js"></script>
+  <script defer src="shared/cartridge/audio.js"></script>
+  <script defer src="shared/cartridge/motion.js"></script>
   <script>
     (function () {
       'use strict';
-
-      window.MathsDayShell.mountShell({ rootPath: '.', isQrPage: true });
-
       var catalog = window.MathsDayCatalog;
       var qrHelper = window.MathsDayQr;
 
@@ -148,18 +61,18 @@
       gridEl.innerHTML = catalog.GAMES.map(function (g) {
         var url = baseUrl + 'games/' + g.slug + '/';
         return (
-          '<article class="card qr-card">' +
-            '<div class="qr-card__header">' +
-              '<span class="qr-card__num">#' + g.number + '</span>' +
-              '<span class="badge badge--navy">' + qrHelper.escapeHtml(g.topic) + '</span>' +
+          '<article class="case qr-dir-card">' +
+            '<div class="qr-dir-top">' +
+              '<b>#' + g.number + '</b>' +
+              '<span>' + qrHelper.escapeHtml(g.topic) + '</span>' +
             '</div>' +
-            '<h2 class="qr-card__title">' + qrHelper.escapeHtml(g.title) + '</h2>' +
-            '<div class="qr-card__box">' + qrHelper.buildQrSvgString(url) + '</div>' +
-            '<p class="qr-card__url">' + qrHelper.escapeHtml(url) + '</p>' +
-            '<div class="qr-card__actions">' +
-              '<button type="button" class="btn btn-secondary" data-dl-png="' + g.slug + '">PNG</button>' +
-              '<button type="button" class="btn btn-outline" data-dl-svg="' + g.slug + '">SVG</button>' +
-              '<a class="btn btn-outline" href="games/' + g.slug + '/index.html">Play</a>' +
+            '<h2>' + qrHelper.escapeHtml(g.title) + '</h2>' +
+            '<div class="qr-dir-svg">' + qrHelper.buildQrSvgString(url) + '</div>' +
+            '<p class="qr-dir-url">' + qrHelper.escapeHtml(url) + '</p>' +
+            '<div class="qr-dir-actions">' +
+              '<button type="button" class="key primary" data-dl-png="' + g.slug + '">PNG</button>' +
+              '<button type="button" class="key" data-dl-svg="' + g.slug + '">SVG</button>' +
+              '<a class="key" href="games/' + g.slug + '/index.html">Play →</a>' +
             '</div>' +
           '</article>'
         );

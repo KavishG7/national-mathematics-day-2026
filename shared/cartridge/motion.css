@@ -1,0 +1,114 @@
+/* Every animation has an immediate equivalent. */
+.bar nav{gap:clamp(8px,1.5vw,27px)}
+#sound[aria-pressed=true]{color:#a53208}
+#sound[aria-pressed=true] span{display:inline}
+.studio{display:grid;gap:13px}
+.studio label{display:flex;align-items:center;gap:11px}
+.studio input{accent-color:var(--accent);min-height:0}
+.studio input[type=checkbox]{width:20px;height:20px}
+.studio input[type=range]{height:27px}
+.studio output{margin-left:auto;font:16px var(--digits)}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.samples button,.proof-controls button{background:#e3e4de;border:1px solid #80847d;border-radius:7px;text-transform:capitalize;min-height:42px;font-size:15px}
+.samples button:hover,.samples button:active,.proof-controls button:hover{background:#ffb18e}
+.transport{position:fixed;z-index:99;inset:0;isolation:isolate;pointer-events:none;overflow:hidden}
+.blades{position:absolute;inset:0;display:grid;grid-template-rows:repeat(24,1fr)}
+.blades i{position:relative;bottom:1px;height:calc(100% + 2px);background:linear-gradient(#24292b 0 4%,#191d20 6%,#15181b 93%,#0b0d0f 100%);transform:translateX(-102%);transition:transform 270ms cubic-bezier(.6,.05,.32,1)}
+.blades i:nth-child(even){transform:translateX(102%)}
+.closed .blades i{transform:translateX(0)}
+.closed{pointer-events:auto}
+.locked .blades i{transition:none}
+.boot{position:absolute;inset:0;display:grid;place-items:center;color:#f4f4ec;background:radial-gradient(ellipse,#383d4099,#0e111460);opacity:0;transition:opacity .14s;visibility:hidden}
+.started .boot{opacity:1;visibility:visible}
+.boot-art{display:grid;grid-template-columns:1fr 3.5fr;gap:5%;width:min(80%,930px);align-items:center}
+.boot-art img{width:100%;filter:drop-shadow(0 15px 11px #0006)}
+.started .boot-art img{animation:slot-in .45s cubic-bezier(.14,.85,.27,1) both}
+@keyframes slot-in{from{opacity:0;transform:translateY(-34px) rotate(-10deg) scale(.7)}}
+.boot-art small{font:clamp(11px,1.1vw,17px) var(--digits);color:#ff9c6a;letter-spacing:.08em}
+.boot-art strong{display:block;font:700 clamp(34px,5vw,73px)/1.02 var(--heading);letter-spacing:-.065em;margin:12px 0 24px}
+.started .boot-art strong{animation:appear .36s both}
+.boot-line{width:100%;height:8px;background:#44494a;overflow:hidden}
+.boot-line:before{content:'';height:100%;display:block;background:repeating-linear-gradient(90deg,#fc622a 0 15px,transparent 15px 19px);transform-origin:left}
+.started .boot-line:before{animation:fill-meter .69s steps(20) both}
+@keyframes fill-meter{from{transform:scaleX(0)}}
+.skip{position:absolute;right:4%;bottom:6%;padding:10px 15px;min-height:44px;border:1px solid #ffffff65;border-radius:8px;font:14px var(--digits)}
+.ejecting .cart[data-distance="0"]{animation:eject .77s cubic-bezier(.16,.7,.27,1) both}
+.ejecting .cart[data-distance="0"]:after,.ejecting #stage:before{animation:appear .25s .48s both}
+.ejecting .bay:after{animation:cool .6s}
+@keyframes eject{0%,8%{transform:translate(-50%,72%)}68%{transform:translate(-50%,-55%)}100%{transform:translate(-50%,-50%)}}
+@keyframes cool{from{background:#c9ff62;box-shadow:0 0 18px #98ff37}}
+/* Game-specific responses */
+.receipt div{transform-origin:top;animation:print .26s steps(7) both}
+@keyframes print{from{opacity:0;transform:translateY(-12px);clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+.receipt.stamped div:last-child b{display:inline-block;animation:stamp .4s both}
+@keyframes stamp{0%{transform:scale(1.6) rotate(-6deg);opacity:0}60%{transform:scale(.9)}100%{transform:scale(1)}}
+.ticking .dial{animation:dial-glow 1s}
+@keyframes dial-glow{50%{box-shadow:0 0 0 6px currentColor,0 0 30px #dc6e2a70}}
+.stone:disabled{cursor:default}
+.stone.lift{animation:lift .22s var(--wait) ease-in both}
+@keyframes lift{to{opacity:0;transform:translateY(-22px) scale(.5)}}
+.theatre output{position:relative}
+.magic-result{animation:flip-in .33s ease-out}
+.magic-result:after{content:'✦';color:#ffdb85;position:absolute;left:45%;top:36%;font-size:20px;opacity:0;text-shadow:64px 7px,-74px -13px,39px -51px,-55px 53px,50px 55px,-39px -54px;animation:spark .6s ease-out}
+@keyframes spark{0%{transform:scale(.3);opacity:1}64%{opacity:1}100%{transform:scale(1.5) rotate(21deg);opacity:0}}
+.matrix[data-phase="1"] .extra{animation:flip-in .26s var(--wait,0s) both}
+.matrix .turn-tile{animation:tile .24s}
+@keyframes tile{0%{transform:rotateY(120deg)}100%{transform:rotateY(0)}}
+.matrix .trace{animation:trace .22s var(--wait) both}
+@keyframes trace{from{outline-color:transparent;color:transparent}60%{transform:scale(.92)}}
+.felt .card{animation:deal .32s var(--wait,0s) both}
+@keyframes deal{from{opacity:0;transform:translate(-55%,-35%) rotate(-9deg) scale(.75)}}
+.felt .turn-away{animation:flip-out .22s both}
+.felt .face-up,.found .card{animation:flip-in .32s both}
+@keyframes flip-out{to{transform:perspective(540px) rotateY(-90deg)}}
+@keyframes flip-in{from{transform:perspective(540px) rotateY(90deg)}}
+.crt .trail span:last-child{animation:appear .12s}
+.crt.settled{animation:signal .56s}
+@keyframes signal{45%{box-shadow:inset 0 0 40px #8de8605e,0 0 0 3px #161d16}}
+.chute.chosen{box-shadow:inset 0 0 0 4px #ff7e43}
+.chute .gather{animation:gather .36s var(--wait) ease-in both}
+@keyframes gather{to{transform:translateX(var(--offset)) translateY(-18px) scale(.6) rotate(-7deg);opacity:0}}
+.plot.running .legend{animation:plot-colour .38s infinite alternate}
+.plot.running output{color:#edff9f}
+@keyframes plot-colour{0%{color:#ac300d}50%{color:#5421cb}100%{color:#04734b}}
+/* Self-contained mathematical replays */
+dialog:has(.proof){width:min(94%,630px)}
+.proof{margin-top:15px}
+.proof header{display:flex;justify-content:space-between;align-items:center;font:13px var(--digits);letter-spacing:.08em;margin-bottom:9px}
+.proof header span{color:#91300d}
+.proof-stage{background:repeating-linear-gradient(0deg,#19231a08 0 1px,transparent 1px 5px),#fefbf0;border:1px solid #bcbcb3;border-radius:12px;box-shadow:inset 0 3px 10px #3331;overflow:hidden}
+.proof-stage svg{width:100%;height:auto;fill:inherit;stroke:none;display:block;font-family:var(--digits)}
+.proof-stage .mark{animation:appear .36s var(--lag,0s) both}
+.proof-stage .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .76s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.proof p{font-size:16px;min-height:3.15em;margin:14px 0}
+.proof-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.proof-controls button{font-weight:700;text-transform:none}
+.proof-controls .advance{background:var(--accent);border-color:#222}
+@media(max-width:860px){
+ .bar .event{font-size:11px;letter-spacing:0}.bar nav{gap:3px}.bar nav span,#sound[aria-pressed=true] span{display:none}
+}
+@media(max-width:680px){
+ .bar nav{gap:0}.bar .event{font-size:11px}.bar{gap:6px}
+ .boot-art{grid-template-columns:1fr;text-align:center;gap:26px}
+ .boot-art img{width:min(32vw,24svh);justify-self:center}
+ .boot-art strong{font-size:clamp(31px,9vw,52px)}
+ .boot-art small{font-size:11px}
+ dialog{padding:19px}.proof p{font-size:15px;min-height:4.5em}
+ .proof-controls{gap:6px}.proof-controls button{font-size:14px}
+}
+@media(max-width:410px){
+ .bar{width:97%}.bar nav button{min-width:39px}.bar .event{font-size:10px;padding-left:5px;width:72px}
+ .bar .brand{font-size:14px;width:55px;letter-spacing:1px}.bar .brand small{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ .proof-stage .draw{stroke-dashoffset:0}
+}
+.proof details{font-size:15px;line-height:1.55;margin-top:16px;border-top:1px solid #aaa;padding-top:10px}
+.proof summary{cursor:pointer;font-weight:700;margin-bottom:6px}
+
+@media(max-width:680px){
+ dialog:has(.proof) h2{font-size:24px;line-height:1.14;min-height:34px;padding-right:45px;margin:2px 0 22px}
+ dialog:has(.proof) .close{top:11px;right:12px}
+}

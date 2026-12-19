@@ -2,145 +2,144 @@
   'use strict';
 
   var Logic = window.TwentyOneCardsLogic;
-  var Animate = window.MathsDayAnimate;
+  var Shell = window.QED_PAGE_SHELL;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var state = {
-    cards: [],
-    round: 0
-  };
+  var surfaceEl = document.getElementById('surface');
+  var resetBtn = document.getElementById('reset');
+  var bannerEl = document.getElementById('c21-banner');
+  var bannerTitleEl = document.getElementById('c21-banner-title');
+  var openSecretBtn = document.getElementById('c21-open-secret');
 
-  var promptEl = document.getElementById('c21-prompt');
-  var roundBadgeEl = document.getElementById('c21-round-badge');
-  var colsEl = document.getElementById('c21-cols');
-  var revealEl = document.getElementById('c21-reveal');
-  var resetBtn = document.getElementById('c21-reset-btn');
+  var RULE_HTML =
+    '<p><strong>Gergonne’s 21-Card Trick:</strong> Placing the chosen 7-card column in the middle forces your card’s 0-based index <code>i ∈ {0..20}</code> through the contraction map <code>i ↦ 7 + ⌊i / 3⌋</code>.</p>' +
+    '<p><strong>Shrinking Window:</strong> After Deal 1, your card must sit in positions <strong>8–14</strong> (7 slots). After Deal 2, positions <strong>10–12</strong> (3 slots). After Deal 3, every candidate collapses onto position <strong>11</strong> (the exact center of 21)!</p>' +
+    '<p><strong>Real-World Connection:</strong> Choosing 1 of 3 piles three times encodes the card’s position in <strong>base-3 (ternary)</strong> — closely related to radix sort and ternary search trees.</p>';
 
-  window.MathsDayShell.mountShell({ rootPath: '../..' });
+  var secret = Shell.createSecretController({
+    gameId: '08',
+    alwaysAvailable: true,
+    ruleHtml: RULE_HTML,
+    onReset: function () { startGame(); }
+  });
 
-  function renderRangeDots(activeIndices) {
-    var html = '<div class="range-bar">';
-    for (var i = 1; i <= 21; i++) {
-      var active = activeIndices.indexOf(i) !== -1;
-      html += '<span class="range-dot' + (active ? ' range-dot--active' : '') + '">' + i + '</span>';
-    }
-    return html + '</div>';
+  var cards = [];
+  var round = 0;
+  var moving = false;
+  var timers = [];
+  var runToken = 0;
+
+  function cancelTimers() {
+    runToken++;
+    timers.forEach(clearTimeout);
+    timers = [];
   }
 
-  var stepper = window.MathsDayStepper.create({
-    counterId: 'c21-step-counter',
-    visualId: 'c21-step-visual',
-    textId: 'c21-step-text',
-    prevId: 'c21-step-prev',
-    nextId: 'c21-step-next',
-    autoId: 'c21-step-auto',
-    steps: [
-      {
-        visual: renderRangeDots([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]),
-        text: '<strong>1. Start (21 possible positions):</strong> Your chosen card can be anywhere from position <span class="mono">1</span> to <span class="mono">21</span>.'
-      },
-      {
-        visual: renderRangeDots([8,9,10,11,12,13,14]),
-        text: '<strong>2. After Deal 1 (7 positions):</strong> Placing your column in the middle puts your card strictly in positions <span class="mono">8..14</span>.'
-      },
-      {
-        visual: renderRangeDots([10,11,12]),
-        text: '<strong>3. After Deal 2 (3 positions):</strong> Dealing across 3 columns shrinks that block of 7 into 2 or 3 middle candidates: positions <span class="mono">10..12</span>.'
-      },
-      {
-        visual: renderRangeDots([11]),
-        text: '<strong>4. After Deal 3 (1 exact position):</strong> Gathering one last time pins every one of <span class="mono">10, 11, 12</span> straight to position <span class="mono">11</span> (the exact centre of 21)!'
-      }
-    ]
-  });
+  function later(fn, ms) {
+    if (reduce.matches) { fn(); return; }
+    timers.push(setTimeout(fn, ms));
+  }
 
-  var gate = window.MathsDaySecretGate.init({
-    onReset: function () {
-      stepper.reset();
-      startGame();
-    },
-    onUnlock: function () {
-      stepper.reset();
-    }
-  });
+  function cardHtml(card, small) {
+    return '<span class="card' + (card.isRed ? ' red' : '') + (small ? ' small' : '') + '" aria-label="' + card.rank + ' of ' + card.suitName + '">' +
+      card.rank + '<span>' + card.suit + '</span></span>';
+  }
 
-  document.getElementById('hero-play-btn').addEventListener('click', function () {
-    gate.switchTab('play');
-    document.getElementById('panel-play').scrollIntoView({
-      behavior: Animate.prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start'
-    });
-  });
-
-  function render() {
-    colsEl.innerHTML = '';
-    revealEl.hidden = true;
-
-    if (state.round === 3) {
-      colsEl.hidden = true;
-      roundBadgeEl.textContent = 'Finished';
-      promptEl.textContent = 'Here is the card you were thinking of:';
-      var secret = Logic.getSecretCard(state.cards);
-      revealEl.hidden = false;
-      revealEl.innerHTML =
-        '<div class="secret-reveal-card' + (secret.isRed ? ' secret-reveal-card--red' : '') + '">' +
-          '<div>' + secret.rank + ' ' + secret.suit + '</div>' +
-          '<div class="secret-reveal-card__pip">' + secret.suit + '</div>' +
-          '<div style="text-align:right;">' + secret.rank + ' ' + secret.suit + '</div>' +
-        '</div>' +
-        '<div style="text-align:center;"><span class="badge badge--success">Your card: ' + secret.label + '</span></div>';
-      Animate.popIn(revealEl);
+  function draw() {
+    if (round === 3) {
+      var secretCard = Logic.getSecretCard(cards);
+      surfaceEl.innerHTML =
+        '<div class="case found">' +
+          '<div class="serial">Sorting machine &nbsp; / &nbsp; Found</div>' +
+          '<h2>Is this your card?</h2>' +
+          cardHtml(secretCard, false) +
+          '<p style="font:15px var(--digits);color:#363c3a;">' + secretCard.rank + ' of ' + secretCard.suitName + ' (Position 11)</p>' +
+          '<button type="button" class="key primary" id="c21-again-btn">Deal again</button>' +
+        '</div>';
+      document.getElementById('c21-again-btn').addEventListener('click', function () {
+        Shell.sound('shuffle');
+        startGame();
+      });
+      bannerTitleEl.textContent = 'Found ' + secretCard.label + '!';
+      bannerEl.hidden = false;
+      secret.unlock();
+      Shell.sound('success');
       return;
     }
 
-    colsEl.hidden = false;
-    roundBadgeEl.textContent = 'Deal ' + (state.round + 1) + ' of 3';
-    promptEl.textContent = state.round === 0
-      ? 'Silently pick one card and remember it. Then click the button under its column.'
-      : 'Find your card again, and click the button under its column.';
+    var cols = Logic.splitColumns(cards);
+    var pills = [0, 1, 2].map(function (i) {
+      var cls = i < round ? 'done' : (i === round ? 'active' : '');
+      return '<span class="step-pill ' + cls + '">Deal ' + (i + 1) + '</span>';
+    }).join('');
 
-    var cols = Logic.splitColumns(state.cards);
-    cols.forEach(function (colCards, colIdx) {
-      var panel = document.createElement('div');
-      panel.className = 'col-panel';
+    surfaceEl.innerHTML =
+      '<div class="case sorter">' +
+        '<div class="step-pills" aria-hidden="true">' + pills + '</div>' +
+        '<div class="serial" role="status">Sorting machine &nbsp; / &nbsp; Deal ' + (round + 1) + ' of 3</div>' +
+        '<div class="columns">' +
+          cols.map(function (colCards, colIdx) {
+            return (
+              '<div>' +
+                '<div class="chute" data-tray="' + colIdx + '">' +
+                  colCards.map(function (c) { return cardHtml(c, true); }).join('') +
+                '</div>' +
+                '<button type="button" class="key" data-col="' + colIdx + '">Column ' + (colIdx + 1) + '</button>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>' +
+      '</div>';
 
-      var title = document.createElement('div');
-      title.className = 'col-panel__title';
-      title.textContent = 'Column ' + (colIdx + 1);
-      panel.appendChild(title);
-
-      colCards.forEach(function (card) {
-        var el = document.createElement('div');
-        el.className = 'mini-card' + (card.isRed ? ' mini-card--red' : '');
-        el.textContent = card.label;
-        panel.appendChild(el);
-      });
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-primary col-btn';
-      btn.textContent = 'In Col ' + (colIdx + 1);
+    surfaceEl.querySelectorAll('button[data-col]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        state.cards = Logic.gatherMiddle(state.cards, colIdx);
-        state.round += 1;
-        render();
-      });
-      panel.appendChild(btn);
+        if (moving) return;
+        var chosen = Number(btn.getAttribute('data-col'));
+        moving = true;
+        var token = runToken;
+        Shell.sound('shuffle');
 
-      colsEl.appendChild(panel);
-      Animate.animateElement(
-        panel,
-        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 240, delay: colIdx * 60 }
-      );
+        surfaceEl.querySelectorAll('button[data-col]').forEach(function (b) { b.disabled = true; });
+        var trays = surfaceEl.querySelectorAll('.chute');
+        trays[chosen].classList.add('chosen');
+        trays.forEach(function (tray, j) {
+          Array.prototype.forEach.call(tray.children, function (node, i) {
+            node.style.setProperty('--wait', (i * 19) + 'ms');
+            node.style.setProperty('--offset', ((1 - j) * tray.clientWidth) + 'px');
+            node.classList.add('gather');
+          });
+        });
+
+        cards = Logic.gatherMiddle(cards, chosen);
+        round += 1;
+
+        later(function () {
+          if (token !== runToken) return;
+          moving = false;
+          draw();
+        }, 525);
+      });
     });
   }
 
   function startGame() {
-    state.cards = Logic.deal21Cards();
-    state.round = 0;
-    render();
+    cancelTimers();
+    cards = Logic.deal21Cards();
+    round = 0;
+    moving = false;
+    bannerEl.hidden = true;
+    draw();
   }
 
-  resetBtn.addEventListener('click', startGame);
+  resetBtn.addEventListener('click', function () {
+    Shell.stopSound();
+    Shell.sound('shuffle');
+    startGame();
+  });
+  openSecretBtn.addEventListener('click', function () {
+    secret.open();
+  });
+  window.addEventListener('pagehide', cancelTimers);
+
   startGame();
 })();

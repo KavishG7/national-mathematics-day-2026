@@ -2,87 +2,111 @@
   'use strict';
 
   var Logic = window.KaprekarLogic;
-  var Animate = window.MathsDayAnimate;
+  var Shell = window.QED_PAGE_SHELL;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  var form = document.getElementById('kap-form');
   var inputEl = document.getElementById('kap-input');
-  var goBtn = document.getElementById('kap-go-btn');
+  var subEl = document.getElementById('kap-sub');
+  var receiptEl = document.getElementById('kap-receipt');
   var randomBtn = document.getElementById('kap-random-btn');
-  var resetBtn = document.getElementById('kap-reset-btn');
-  var stepsEl = document.getElementById('kap-steps');
-  var errorEl = document.getElementById('kap-error');
+  var exampleBtn = document.getElementById('kap-example-btn');
+  var resetBtn = document.getElementById('reset');
+  var bannerEl = document.getElementById('kap-banner');
+  var openSecretBtn = document.getElementById('kap-open-secret');
 
-  window.MathsDayShell.mountShell({ rootPath: '../..' });
+  var RULE_HTML =
+    '<p><strong>Kaprekar’s Constant:</strong> Indian mathematician <strong>D. R. Kaprekar</strong> discovered in 1949 that all 9,990 valid 4-digit numbers (with at least two different digits) reach <strong>6174</strong> within <strong>7 steps</strong>.</p>' +
+    '<p>Each step keeps all four positions including leading zeros (e.g. <code>0378</code>), sorts the digits descending and ascending, and subtracts. Once you reach <strong>6174</strong>, the next step is <code>7641 − 1467 = 6174</code> — a fixed point.</p>' +
+    '<p><strong>The Algebra:</strong> Writing descending digits <code>d ≥ c ≥ b ≥ a</code>, the difference is <code>999(d − a) + 90(c − b)</code>, which depends only on the two gaps <code>(d − a)</code> and <code>(c − b)</code>. Only 55 valid gap pairs exist, so the routine collapses quickly onto 6174.</p>' +
+    '<p><strong>Real-World Connection:</strong> Kaprekar’s routine is a finite discrete dynamical system with a single global attractor — the same idea behind fixed points and convergence in iterative algorithms.</p>';
 
-  var stepper = window.MathsDayStepper.create({
-    counterId: 'kap-step-counter',
-    visualId: 'kap-step-visual',
-    textId: 'kap-step-text',
-    prevId: 'kap-step-prev',
-    nextId: 'kap-step-next',
-    autoId: 'kap-step-auto',
-    steps: [
-      {
-        visual: '<div class="kap-row"><span>Step 1</span><span><strong class="mono">5432 − 2345 = 3087</strong></span></div>',
-        text: '<strong>1. Start with 3524:</strong> Arrange digits descending (<span class="mono">5432</span>) and ascending (<span class="mono">2345</span>). Subtract: <span class="mono">3087</span>.'
-      },
-      {
-        visual: '<div class="kap-row"><span>Step 2</span><span><strong class="mono">8730 − 0378 = 8352</strong></span></div>',
-        text: '<strong>2. Sort Again:</strong> From <span class="mono">3087</span>, descending is <span class="mono">8730</span> and ascending is <span class="mono">0378</span>. Subtract: <span class="mono">8352</span>.'
-      },
-      {
-        visual: '<div class="kap-row kap-row--final"><span>Step 3</span><span><strong class="mono">8532 − 2358 = 6174</strong></span></div>',
-        text: '<strong>3. Reach the Fixed Point:</strong> <span class="mono">8532 − 2358 = 6174</span>! Try sorting <span class="mono">6174</span> again: <span class="mono">7641 − 1467 = 6174</span> — it stays locked forever.'
-      }
-    ]
+  var secret = Shell.createSecretController({
+    gameId: '01',
+    alwaysAvailable: true,
+    ruleHtml: RULE_HTML,
+    onReset: function () { resetAll(); }
   });
 
-  var gate = window.MathsDaySecretGate.init({
-    onReset: function () {
-      stepper.reset();
-      resetPlay();
-    },
-    onUnlock: function () {
-      stepper.reset();
-    }
-  });
+  var timers = [];
+  var runToken = 0;
+  var finished = false;
 
-  document.getElementById('hero-play-btn').addEventListener('click', function () {
-    gate.switchTab('play');
-    document.getElementById('panel-play').scrollIntoView({
-      behavior: Animate.prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start'
-    });
-    inputEl.focus();
-  });
-
-  function resetPlay() {
-    inputEl.value = '';
-    errorEl.textContent = '';
-    stepsEl.innerHTML = '';
+  function cancelRun() {
+    runToken++;
+    timers.forEach(clearTimeout);
+    timers = [];
   }
 
-  function runKaprekar() {
-    errorEl.textContent = '';
-    stepsEl.innerHTML = '';
+  function later(fn, ms) {
+    if (reduce.matches) { fn(); return; }
+    timers.push(setTimeout(fn, ms));
+  }
+
+  function clearReceipt(message) {
+    cancelRun();
+    finished = false;
+    receiptEl.classList.remove('stamped');
+    inputEl.classList.remove('lcd-error');
+    bannerEl.hidden = true;
+    receiptEl.innerHTML = '<div class="receipt-empty">' + (message || 'Enter four digits. Press = to print the steps.') + '</div>';
+    subEl.textContent = 'Leading zeros welcome (e.g. 0019)';
+  }
+
+  function resetAll() {
+    inputEl.value = '';
+    clearReceipt();
+    secret.close();
+  }
+
+  function solve() {
+    cancelRun();
+    receiptEl.classList.remove('stamped');
+    inputEl.classList.remove('lcd-error');
+    bannerEl.hidden = true;
+
+    var res;
     try {
-      var res = Logic.kaprekarRoutine(inputEl.value);
-      res.steps.forEach(function (step, idx) {
-        var row = document.createElement('div');
-        var isFinal = step.result === Logic.KAPREKAR_TARGET;
-        row.className = 'kap-row' + (isFinal ? ' kap-row--final' : '');
-        row.innerHTML =
-          '<span class="badge ' + (isFinal ? 'badge--success' : 'badge--navy') + '">Step ' + step.stepNumber + '</span>' +
-          '<span>' + step.desc + ' − ' + step.asc + ' = <strong>' + step.result + '</strong></span>';
-        stepsEl.appendChild(row);
-        Animate.animateElement(
-          row,
-          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 240, delay: idx * 65 }
-        );
-      });
+      res = Logic.kaprekarRoutine(inputEl.value);
     } catch (err) {
-      errorEl.textContent = err && err.message ? err.message : 'Enter 4 digits, not all the same.';
+      finished = false;
+      Shell.sound('retry');
+      inputEl.classList.add('lcd-error');
+      var msg = err && err.message ? err.message : 'Use four digits with at least two different values.';
+      receiptEl.innerHTML = '<div class="receipt-msg">' + window.QEDShell.escapeHtml(msg) + '</div>';
+      subEl.textContent = msg;
+      return;
     }
+
+    var token = runToken;
+    finished = true;
+    receiptEl.innerHTML = '<b>DESCENDING − ASCENDING</b>';
+    subEl.textContent = 'Printing ' + res.stepCount + (res.stepCount === 1 ? ' step' : ' steps') + '…';
+
+    res.steps.forEach(function (step, i) {
+      later(function () {
+        if (token !== runToken) return;
+        var isFinal = step.result === Logic.KAPREKAR_TARGET;
+        var row = document.createElement('div');
+        row.className = 'receipt-step' + (isFinal ? ' receipt-final' : '');
+        row.innerHTML =
+          '<span class="step-idx">#' + step.stepNumber + '</span> ' +
+          '<span>' + step.desc + ' − ' + step.asc + ' = <b>' + step.result + '</b></span>';
+        receiptEl.appendChild(row);
+        if (!reduce.matches || i === 0) {
+          Shell.sound('printer', 0.88, 1 + i * 0.035);
+        }
+        if (isFinal) {
+          receiptEl.classList.remove('stamped');
+          void receiptEl.offsetWidth;
+          receiptEl.classList.add('stamped');
+          subEl.textContent = 'Reached 6174 in ' + res.stepCount + (res.stepCount === 1 ? ' step' : ' steps') + '!';
+          secret.unlock();
+          bannerEl.hidden = false;
+          Shell.sound('success', 0.83);
+        }
+      }, i * 300);
+    });
   }
 
   function pickRandom() {
@@ -91,13 +115,49 @@
       s = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
     } while (new Set(s.split('')).size < 2);
     inputEl.value = s;
-    runKaprekar();
+    Shell.sound('key');
+    solve();
   }
 
-  goBtn.addEventListener('click', runKaprekar);
-  randomBtn.addEventListener('click', pickRandom);
-  resetBtn.addEventListener('click', resetPlay);
-  inputEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') runKaprekar();
+  inputEl.addEventListener('input', function () {
+    inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 4);
+    clearReceipt();
   });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    Shell.sound('key');
+    solve();
+  });
+
+  document.querySelector('.pad').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === '=') return; // handled by form submit
+    Shell.sound('key');
+    if (finished || act === 'C') {
+      inputEl.value = '';
+    }
+    clearReceipt();
+    if (act !== 'C' && inputEl.value.length < 4) {
+      inputEl.value += act;
+    }
+  });
+
+  randomBtn.addEventListener('click', pickRandom);
+  exampleBtn.addEventListener('click', function () {
+    inputEl.value = '3524';
+    Shell.sound('key');
+    solve();
+  });
+  resetBtn.addEventListener('click', function () {
+    Shell.stopSound();
+    Shell.sound('tile');
+    resetAll();
+  });
+  openSecretBtn.addEventListener('click', function () {
+    secret.open();
+  });
+  window.addEventListener('pagehide', cancelRun);
 })();

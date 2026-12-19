@@ -1,533 +1,261 @@
-/* ==========================================================================
-   Five Cards (Fitch Cheney) · UI Controller
-   Depends on: MathsDayShell, MathsDayAnimate, MathsDaySecretGate, FiveCardsLogic
-   ========================================================================== */
-
 (function () {
   'use strict';
 
   var Logic = window.FiveCardsLogic;
-  var Animate = window.MathsDayAnimate;
+  var Shell = window.QED_PAGE_SHELL;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var DEFAULT_WORKED_HAND = [
-    Logic.makeCardId(6, 2),  // 7♥
-    Logic.makeCardId(10, 2), // J♥
-    Logic.makeCardId(3, 0),  // 4♣
-    Logic.makeCardId(12, 1), // K♦
-    Logic.makeCardId(8, 3)   // 9♠
-  ];
+  var pickerEl = document.getElementById('fc5-picker');
+  var dealtEl = document.getElementById('fc5-dealt');
+  var countEl = document.getElementById('fc5-count');
+  var randomBtn = document.getElementById('fc5-random-btn');
+  var clearBtn = document.getElementById('fc5-clear-btn');
+  var errorEl = document.getElementById('fc5-error');
+  var resetBtn = document.getElementById('reset');
+  var bannerEl = document.getElementById('fc5-banner');
+  var bannerTitleEl = document.getElementById('fc5-banner-title');
+  var openSecretBtn = document.getElementById('fc5-open-secret');
 
-  var state = {
-    selected: [],
-    encoding: null,
-    revealed: false,
-    lastPlayedHand: null,
-    stepIndex: 0,
-    autoplayTimer: null,
-    workedHand: DEFAULT_WORKED_HAND.slice()
-  };
+  var RULE_HTML =
+    '<p><strong>Fitch Cheney’s Five-Card Trick:</strong> Five cards across four suits guarantee at least two cards share a suit (the <strong>Pigeonhole Principle</strong>).</p>' +
+    '<p>On a 13-rank circle (Ace follows King), one clockwise direction between those two cards is always <strong>1 to 6 steps</strong>. Show the start card 1st and hide the card 1–6 ranks ahead.</p>' +
+    '<p>Sort the remaining 3 cards from low to high (breaking ties in <code>♣ &lt; ♦ &lt; ♥ &lt; ♠</code> order) as <strong>L, M, H</strong>. Their 6 permutations encode the step offset: <code>LMH=+1, LHM=+2, MLH=+3, MHL=+4, HLM=+5, HML=+6</code>.</p>' +
+    '<p><strong>Real-World Connection:</strong> Choosing which symbol to drop and encoding data in the order of the rest is a classic example of information theory and channel coding.</p>';
 
-  // DOM References
-  var pickerStage = document.getElementById('picker-stage');
-  var revealStage = document.getElementById('reveal-stage');
-  var deckSuitsEl = document.getElementById('deck-suits');
-  var selectionCountEl = document.getElementById('selection-count');
-  var playErrorEl = document.getElementById('play-error');
-
-  var dealtRowEl = document.getElementById('dealt-row');
-  var guessRankEl = document.getElementById('guess-rank');
-  var guessSuitEl = document.getElementById('guess-suit');
-  var revealBtn = document.getElementById('reveal-hidden-btn');
-  var revealOutcomeEl = document.getElementById('reveal-outcome');
-
-  var stepCounterEl = document.getElementById('step-counter');
-  var stepVisualEl = document.getElementById('step-visual');
-  var stepTextEl = document.getElementById('step-text');
-  var stepPrevBtn = document.getElementById('step-prev-btn');
-  var stepNextBtn = document.getElementById('step-next-btn');
-  var stepAutoBtn = document.getElementById('step-auto-btn');
-  var useLastHandBtn = document.getElementById('use-last-hand-btn');
-
-  // Mount Shared Header, Banner, Footer
-  window.MathsDayShell.mountShell({
-    rootPath: '../..'
+  var secret = Shell.createSecretController({
+    gameId: '06',
+    alwaysAvailable: true,
+    ruleHtml: RULE_HTML,
+    onReset: function () { resetAll(); }
   });
 
-  // Mount Play / Learn the Secret Gate
-  var secretGate = window.MathsDaySecretGate.init({
-    onReset: function () {
-      stopAutoplay();
-      resetPlayState();
-      state.lastPlayedHand = null;
-      state.workedHand = DEFAULT_WORKED_HAND.slice();
-      state.stepIndex = 0;
-      updateWorkedExampleControls();
-    },
-    onUnlock: function () {
-      if (state.lastPlayedHand) {
-        state.workedHand = state.lastPlayedHand.slice();
-      }
-      state.stepIndex = 0;
-      updateWorkedExampleControls();
-      renderWorkedStep();
-    }
-  });
+  var selected = [];
+  var encoding = null;
+  var revealed = false;
+  var timers = [];
+  var ticket = 0;
 
-  // Hero Play CTA
-  document.getElementById('hero-play-btn').addEventListener('click', function () {
-    secretGate.switchTab('play');
-    var playPanel = document.getElementById('panel-play');
-    if (playPanel && typeof playPanel.scrollIntoView === 'function') {
-      playPanel.scrollIntoView({
-        behavior: Animate.prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'start'
-      });
-    }
-  });
+  function cancelTimers() {
+    ticket++;
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
 
-  // Build 52-Card Deck Grouped by Suit (♣ ♦ ♥ ♠)
-  function buildDeckPicker() {
-    deckSuitsEl.innerHTML = '';
+  function later(fn, ms) {
+    if (reduce.matches) { fn(); return; }
+    timers.push(setTimeout(fn, ms));
+  }
+
+  function renderCardFace(cardId, small) {
+    var info = Logic.cardInfo(cardId);
+    return '<span class="card' + (info.isRed ? ' red' : '') + (small ? ' small' : '') + '" aria-label="' + info.rank + ' of ' + info.suitName + '">' +
+      info.rank + '<span>' + info.suit + '</span></span>';
+  }
+
+  // Build 52-card picker grouped in suit order matching Logic.SUITS (♣ ♦ ♥ ♠)
+  function buildPicker() {
+    var html = '';
     for (var s = 0; s < Logic.SUITS.length; s++) {
-      var isRed = s === 1 || s === 2;
-      var group = document.createElement('div');
-      group.className = 'suit-group';
-
-      var label = document.createElement('div');
-      label.className = 'suit-group__label' + (isRed ? ' suit-group__label--red' : '');
-      label.textContent = Logic.SUITS[s] + ' ' + Logic.SUIT_NAMES[s];
-      group.appendChild(label);
-
-      var row = document.createElement('div');
-      row.className = 'suit-row';
-
       for (var r = 0; r < Logic.RANKS.length; r++) {
         var id = Logic.makeCardId(r, s);
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'deck-card-btn' + (isRed ? ' deck-card-btn--red' : '');
-        btn.dataset.cardId = String(id);
-        btn.setAttribute('aria-pressed', 'false');
-        btn.setAttribute('aria-label', Logic.RANKS[r] + ' of ' + Logic.SUIT_NAMES[s]);
-        btn.innerHTML =
-          '<span>' + Logic.RANKS[r] + '</span>' +
-          '<span class="deck-card-btn__suit" aria-hidden="true">' + Logic.SUITS[s] + '</span>';
-
-        btn.addEventListener('click', onDeckCardClick);
-        row.appendChild(btn);
+        var info = Logic.cardInfo(id);
+        html += '<button type="button" data-card-id="' + id + '" aria-pressed="false" aria-label="' + info.rank + ' of ' + info.suitName + '">' +
+          renderCardFace(id, true) + '</button>';
       }
-
-      group.appendChild(row);
-      deckSuitsEl.appendChild(group);
     }
+    pickerEl.innerHTML = html;
   }
 
-  function populateGuessSelectors() {
-    var rankHtml = '<option value="">Any rank</option>';
-    for (var r = 0; r < Logic.RANKS.length; r++) {
-      rankHtml += '<option value="' + r + '">' + Logic.RANKS[r] + '</option>';
-    }
-    guessRankEl.innerHTML = rankHtml;
-
-    var suitHtml = '<option value="">Any suit</option>';
-    for (var s = 0; s < Logic.SUITS.length; s++) {
-      suitHtml += '<option value="' + s + '">' + Logic.SUITS[s] + ' ' + Logic.SUIT_NAMES[s] + '</option>';
-    }
-    guessSuitEl.innerHTML = suitHtml;
+  function syncPickerUI() {
+    countEl.textContent = selected.length + ' / 5 selected';
+    pickerEl.querySelectorAll('button[data-card-id]').forEach(function (btn) {
+      var id = Number(btn.getAttribute('data-card-id'));
+      btn.setAttribute('aria-pressed', String(selected.indexOf(id) !== -1));
+    });
   }
 
-  function onDeckCardClick(event) {
-    var btn = event.currentTarget;
-    var id = Number(btn.dataset.cardId);
-    playErrorEl.textContent = '';
-
-    var idx = state.selected.indexOf(id);
-    if (idx !== -1) {
-      state.selected.splice(idx, 1);
-      btn.setAttribute('aria-pressed', 'false');
-      updateSelectionCounter();
-      Animate.pulse(btn);
-      return;
-    }
-
-    if (state.selected.length >= 5) {
-      playErrorEl.textContent = 'You already picked 5 cards.';
-      return;
-    }
-
-    state.selected.push(id);
-    btn.setAttribute('aria-pressed', 'true');
-    updateSelectionCounter();
-    Animate.pulse(btn);
-
-    if (state.selected.length === 5) {
-      dealFromSelection(state.selected);
-    }
+  function resetAll() {
+    cancelTimers();
+    selected = [];
+    encoding = null;
+    revealed = false;
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    bannerEl.hidden = true;
+    dealtEl.hidden = true;
+    dealtEl.innerHTML = '';
+    pickerEl.hidden = false;
+    syncPickerUI();
   }
 
-  function updateSelectionCounter() {
-    selectionCountEl.textContent = state.selected.length + ' / 5 selected';
-  }
+  function dealHand(hand) {
+    cancelTimers();
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    bannerEl.hidden = true;
 
-  function dealFromSelection(hand) {
     try {
-      state.encoding = Logic.encodeFiveCards(hand);
-      state.lastPlayedHand = hand.slice();
-      state.revealed = false;
-      playErrorEl.textContent = '';
-      renderRevealStage();
+      encoding = Logic.encodeFiveCards(hand);
     } catch (err) {
-      playErrorEl.textContent = err && err.message ? err.message : 'Please select 5 valid cards.';
+      errorEl.textContent = err && err.message ? err.message : 'Select 5 valid cards.';
+      errorEl.hidden = false;
+      Shell.sound('retry');
+      return;
     }
-  }
 
-  function createFaceCardEl(cardId, extraClass) {
-    var info = Logic.cardInfo(cardId);
-    var card = document.createElement('div');
-    card.className = 'playing-card' + (info.isRed ? ' playing-card--red' : '') + (extraClass ? ' ' + extraClass : '');
-    card.setAttribute('aria-label', info.rank + ' of ' + info.suitName);
-    card.innerHTML =
-      '<div class="playing-card__corner"><span>' + info.rank + '</span><span>' + info.suit + '</span></div>' +
-      '<div class="playing-card__pip" aria-hidden="true">' + info.suit + '</div>' +
-      '<div class="playing-card__corner playing-card__corner--bottom" aria-hidden="true"><span>' + info.rank + '</span><span>' + info.suit + '</span></div>';
-    return card;
-  }
+    revealed = false;
+    // Hide the picker completely so no clue-leaking selection remains visible!
+    pickerEl.hidden = true;
+    // Also clear pressed states behind the scenes so nothing leaks
+    pickerEl.querySelectorAll('button[aria-pressed="true"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', 'false');
+    });
+    countEl.textContent = '5 / 5 dealt';
 
-  function createBackCardEl() {
-    var card = document.createElement('div');
-    card.className = 'playing-card playing-card--back';
-    card.setAttribute('aria-label', 'Hidden 5th card, face down');
-    card.innerHTML = '<span class="playing-card__qmark" aria-hidden="true">?</span>';
-    return card;
-  }
+    var rankOptions = '<option value="">Rank (optional)</option>' + Logic.RANKS.map(function (r, idx) {
+      return '<option value="' + idx + '">' + r + '</option>';
+    }).join('');
+    var suitOptions = '<option value="">Suit (optional)</option>' + Logic.SUITS.map(function (s, idx) {
+      return '<option value="' + idx + '">' + s + ' ' + Logic.SUIT_NAMES[idx] + '</option>';
+    }).join('');
 
-  function renderRevealStage() {
-    pickerStage.hidden = true;
-    revealStage.hidden = false;
-    revealOutcomeEl.hidden = true;
-    revealOutcomeEl.className = 'reveal-outcome';
-    revealBtn.disabled = false;
-    guessRankEl.value = '';
-    guessSuitEl.value = '';
-    playErrorEl.textContent = '';
-
-    dealtRowEl.innerHTML = '';
     var slotLabels = ['1st', '2nd', '3rd', '4th'];
+    var slotsHtml = encoding.shown.map(function (cid, i) {
+      return '<div class="felt-slot"><small>' + slotLabels[i] + '</small>' + renderCardFace(cid, false) + '</div>';
+    }).join('') +
+      '<div class="felt-slot"><small>Hidden</small><span class="card hiddenCard" id="fc5-hidden-card" aria-label="Hidden fifth card">?</span></div>';
 
-    state.encoding.shown.forEach(function (cardId, idx) {
-      var slot = document.createElement('div');
-      slot.className = 'card-slot';
+    dealtEl.innerHTML =
+      '<div class="felt">' + slotsHtml + '</div>' +
+      '<div class="row">' +
+        '<select id="fc5-guess-rank" aria-label="Guess rank">' + rankOptions + '</select>' +
+        '<select id="fc5-guess-suit" aria-label="Guess suit">' + suitOptions + '</select>' +
+        '<button type="button" class="key primary" id="fc5-reveal-btn" disabled>Reveal hidden card</button>' +
+      '</div>' +
+      '<div class="dealt-status" id="fc5-status" role="status" hidden></div>';
+    dealtEl.hidden = false;
 
-      var lbl = document.createElement('span');
-      lbl.className = 'card-slot__label';
-      lbl.textContent = slotLabels[idx];
-
-      var cardEl = createFaceCardEl(cardId);
-      slot.appendChild(lbl);
-      slot.appendChild(cardEl);
-      dealtRowEl.appendChild(slot);
-
-      Animate.animateElement(
-        cardEl,
-        [
-          { opacity: 0, transform: 'translateY(-14px) scale(0.94)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ],
-        { duration: 300, delay: idx * 70 }
-      );
+    var myTicket = ticket;
+    var cards = dealtEl.querySelectorAll('.felt .card');
+    cards.forEach(function (card, i) {
+      card.style.setProperty('--wait', (110 * i) + 'ms');
+      if (!reduce.matches || i === 0) {
+        later(function () {
+          if (myTicket === ticket) Shell.sound('card', 0.78, 1 + 0.05 * i);
+        }, i * 110);
+      }
     });
 
-    var hiddenSlot = document.createElement('div');
-    hiddenSlot.className = 'card-slot';
-    hiddenSlot.id = 'hidden-card-slot';
+    later(function () {
+      if (myTicket === ticket) {
+        var rBtn = document.getElementById('fc5-reveal-btn');
+        if (rBtn) rBtn.disabled = false;
+      }
+    }, 770);
 
-    var hiddenLbl = document.createElement('span');
-    hiddenLbl.className = 'card-slot__label';
-    hiddenLbl.textContent = 'Hidden';
-
-    var backCard = createBackCardEl();
-    hiddenSlot.appendChild(hiddenLbl);
-    hiddenSlot.appendChild(backCard);
-    dealtRowEl.appendChild(hiddenSlot);
-
-    Animate.animateElement(
-      backCard,
-      [
-        { opacity: 0, transform: 'translateY(-14px) scale(0.94)' },
-        { opacity: 1, transform: 'translateY(0) scale(1)' }
-      ],
-      { duration: 300, delay: 280 }
-    );
+    var revealBtn = document.getElementById('fc5-reveal-btn');
+    revealBtn.addEventListener('click', onReveal);
   }
 
-  function onRevealHidden() {
-    if (!state.encoding || state.revealed) return;
+  function onReveal() {
+    if (!encoding || revealed) return;
+    errorEl.hidden = true;
 
-    var rankVal = guessRankEl.value;
-    var suitVal = guessSuitEl.value;
+    var rankSel = document.getElementById('fc5-guess-rank');
+    var suitSel = document.getElementById('fc5-guess-suit');
+    var statusEl = document.getElementById('fc5-status');
+    var revealBtn = document.getElementById('fc5-reveal-btn');
+    var hiddenEl = document.getElementById('fc5-hidden-card');
 
-    if ((rankVal !== '' && suitVal === '') || (rankVal === '' && suitVal !== '')) {
-      playErrorEl.textContent = 'Choose both a rank and a suit for your guess, or leave both blank.';
+    if (Boolean(rankSel.value) !== Boolean(suitSel.value)) {
+      errorEl.textContent = 'Choose both a rank and a suit, or leave both blank.';
+      errorEl.hidden = false;
+      Shell.sound('retry');
       return;
     }
 
-    playErrorEl.textContent = '';
-    state.revealed = true;
+    revealed = true;
     revealBtn.disabled = true;
+    rankSel.disabled = true;
+    suitSel.disabled = true;
 
-    var hiddenSlot = document.getElementById('hidden-card-slot');
-    var currentBack = hiddenSlot.querySelector('.playing-card');
-    var hiddenId = state.encoding.hidden;
+    var myTicket = ticket;
+    var hiddenId = encoding.hidden;
     var hiddenInfo = Logic.cardInfo(hiddenId);
+    hiddenEl.classList.add('turn-away');
+    Shell.sound('flip');
 
-    function swapAndFlipIn() {
-      var faceEl = createFaceCardEl(hiddenId, 'playing-card--revealed');
-      hiddenSlot.replaceChild(faceEl, hiddenSlot.querySelector('.playing-card'));
-      Animate.animateElement(
-        faceEl,
-        [
-          { transform: 'scaleX(0.15)' },
-          { transform: 'scaleX(1)' }
-        ],
-        { duration: 240 }
-      );
-    }
+    later(function () {
+      if (myTicket !== ticket) return;
+      hiddenEl.outerHTML = renderCardFace(hiddenId, false);
+      var revealedCard = dealtEl.querySelector('.felt .felt-slot:last-child .card');
+      if (revealedCard) revealedCard.classList.add('face-up');
 
-    if (currentBack && !Animate.prefersReducedMotion()) {
-      Animate.animateElement(
-        currentBack,
-        [
-          { transform: 'scaleX(1)' },
-          { transform: 'scaleX(0.15)' }
-        ],
-        { duration: 200 }
-      ).then(swapAndFlipIn);
-    } else {
-      swapAndFlipIn();
-    }
-
-    var badgeHtml = '';
-    revealOutcomeEl.className = 'reveal-outcome';
-
-    if (rankVal !== '' && suitVal !== '') {
-      var guessedId = Logic.makeCardId(Number(rankVal), Number(suitVal));
-      if (guessedId === hiddenId) {
-        revealOutcomeEl.classList.add('reveal-outcome--success');
-        badgeHtml = '<span class="badge badge--success">Exact match!</span>';
-      } else {
-        revealOutcomeEl.classList.add('reveal-outcome--error');
-        badgeHtml = '<span class="badge badge--error">You guessed ' + Logic.cardName(guessedId) + '</span>';
-      }
-    } else {
-      revealOutcomeEl.classList.add('reveal-outcome--success');
-      badgeHtml = '<span class="badge badge--navy">Revealed</span>';
-    }
-
-    revealOutcomeEl.innerHTML =
-      '<div class="reveal-outcome__main">Hidden card: <span class="mono">' + hiddenInfo.label + '</span> (' + hiddenInfo.rank + ' of ' + hiddenInfo.suitName + ')</div>' +
-      badgeHtml;
-    revealOutcomeEl.hidden = false;
-    Animate.popIn(revealOutcomeEl);
-    updateWorkedExampleControls();
-  }
-
-  function resetPlayState() {
-    state.selected = [];
-    state.encoding = null;
-    state.revealed = false;
-    playErrorEl.textContent = '';
-    pickerStage.hidden = false;
-    revealStage.hidden = true;
-    revealOutcomeEl.hidden = true;
-
-    var buttons = deckSuitsEl.querySelectorAll('.deck-card-btn');
-    buttons.forEach(function (btn) {
-      btn.setAttribute('aria-pressed', 'false');
-    });
-    updateSelectionCounter();
-  }
-
-  function dealRandomFive() {
-    resetPlayState();
-    var hand = Logic.randomHand();
-    state.selected = hand.slice();
-    hand.forEach(function (id) {
-      var btn = deckSuitsEl.querySelector('[data-card-id="' + id + '"]');
-      if (btn) btn.setAttribute('aria-pressed', 'true');
-    });
-    updateSelectionCounter();
-    dealFromSelection(hand);
-  }
-
-  document.getElementById('random-five-btn').addEventListener('click', dealRandomFive);
-  document.getElementById('clear-pick-btn').addEventListener('click', resetPlayState);
-  document.getElementById('play-again-btn').addEventListener('click', resetPlayState);
-  document.getElementById('reveal-random-btn').addEventListener('click', dealRandomFive);
-  revealBtn.addEventListener('click', onRevealHidden);
-
-  // =========================================================================
-  // Learn the Secret · Worked Example & Step-by-Step Animation
-  // =========================================================================
-
-  function updateWorkedExampleControls() {
-    if (!useLastHandBtn) return;
-    useLastHandBtn.disabled = !state.lastPlayedHand;
-  }
-
-  function stopAutoplay() {
-    if (state.autoplayTimer) {
-      clearInterval(state.autoplayTimer);
-      state.autoplayTimer = null;
-    }
-    if (stepAutoBtn) {
-      stepAutoBtn.textContent = 'Auto-play';
-    }
-  }
-
-  function renderWorkedStep() {
-    var hand = state.workedHand;
-    var enc = Logic.encodeFiveCards(hand);
-    var step = state.stepIndex;
-    var anchorInfo = Logic.cardInfo(enc.anchor);
-    var hiddenInfo = Logic.cardInfo(enc.hidden);
-
-    stepCounterEl.textContent = 'Step ' + (step + 1) + ' of 4';
-    stepPrevBtn.disabled = step === 0;
-    stepNextBtn.disabled = step === 3;
-
-    var chipsHtml = '<div class="example-cards">';
-    var displayOrder = step === 3 ? enc.shown.concat([enc.hidden]) : hand;
-
-    displayOrder.forEach(function (id, idx) {
-      var info = Logic.cardInfo(id);
-      var cls = 'example-chip';
-      var tag = 'Card ' + (idx + 1);
-
-      if (step >= 0 && (id === enc.anchor || id === enc.hidden)) {
-        if (step === 0) {
-          cls += ' example-chip--anchor';
-          tag = 'Same suit (' + info.suit + ')';
-        } else if (id === enc.anchor) {
-          cls += ' example-chip--anchor';
-          tag = step === 3 ? '1st · Anchor' : 'Anchor';
+      var prefix = '';
+      var isWrong = false;
+      if (rankSel.value !== '' && suitSel.value !== '') {
+        var guessedId = Logic.makeCardId(Number(rankSel.value), Number(suitSel.value));
+        if (guessedId === hiddenId) {
+          prefix = 'Exact match! ';
         } else {
-          cls += ' example-chip--hidden';
-          tag = 'Hidden (+' + enc.offset + ')';
-        }
-      } else if (step >= 2) {
-        var lmhLabels = ['L (Low)', 'M (Mid)', 'H (High)'];
-        var lmhIdx = enc.restSorted.indexOf(id);
-        cls += ' example-chip--rest';
-        if (step === 3) {
-          tag = ['2nd', '3rd', '4th'][idx - 1] + ' · ' + lmhLabels[lmhIdx][0];
-        } else {
-          tag = lmhLabels[lmhIdx];
+          prefix = 'Try again next hand (you guessed ' + Logic.cardName(guessedId) + '). ';
+          isWrong = true;
         }
       }
 
-      chipsHtml +=
-        '<div class="' + cls + '">' +
-          '<div class="example-chip__card' + (info.isRed ? ' example-chip__card--red' : '') + '">' + info.label + '</div>' +
-          '<span class="example-chip__tag">' + tag + '</span>' +
-        '</div>';
-    });
-    chipsHtml += '</div>';
-
-    // 13-rank modular clock strip in Step 2
-    if (step === 1) {
-      var clockHtml = '<div class="clock-strip" aria-label="13-rank modular clock">';
-      for (var r = 0; r < Logic.RANKS.length; r++) {
-        var nodeCls = 'clock-node';
-        var dist = (r - anchorInfo.rankIndex + 13) % 13;
-        if (r === anchorInfo.rankIndex) {
-          nodeCls += ' clock-node--anchor';
-        } else if (r === hiddenInfo.rankIndex) {
-          nodeCls += ' clock-node--hidden';
-        } else if (dist >= 1 && dist < enc.offset) {
-          nodeCls += ' clock-node--step';
-        }
-        clockHtml += '<span class="' + nodeCls + '">' + Logic.RANKS[r] + '</span>';
-      }
-      clockHtml += '</div>';
-      chipsHtml += clockHtml;
-    }
-
-    stepVisualEl.innerHTML = chipsHtml;
-
-    var descriptions = [
-      '<strong>1. Pigeonhole Principle:</strong> Five cards across four suits means at least two share a suit. Here, <span class="mono">' +
-        anchorInfo.label + '</span> and <span class="mono">' + hiddenInfo.label + '</span> both have suit ' + anchorInfo.suit + '.',
-      '<strong>2. Modular Clock (1 to 6 ahead):</strong> On a 13-rank circle (Ace follows King), <span class="mono">' +
-        hiddenInfo.label + '</span> is <span class="mono">+' + enc.offset + '</span> ranks clockwise from <span class="mono">' +
-        anchorInfo.label + '</span>. So we show <span class="mono">' + anchorInfo.label + '</span> first and hide <span class="mono">' + hiddenInfo.label + '</span>.',
-      '<strong>3. Order the Other Three:</strong> Sort the remaining three cards by rank (ties by ♣ &lt; ♦ &lt; ♥ &lt; ♠): <span class="mono">L = ' +
-        Logic.cardName(enc.restSorted[0]) + '</span>, <span class="mono">M = ' +
-        Logic.cardName(enc.restSorted[1]) + '</span>, <span class="mono">H = ' +
-        Logic.cardName(enc.restSorted[2]) + '</span>.',
-      '<strong>4. Encode the Offset:</strong> Offset <span class="mono">+' + enc.offset + '</span> maps to permutation <span class="mono">' +
-        enc.permutationCode + '</span>. Deal <span class="mono">' +
-        enc.shown.map(Logic.cardName).join(', ') + '</span>. Your partner sees suit ' + anchorInfo.suit + ', rank ' +
-        anchorInfo.rank + ', reads <span class="mono">' + enc.permutationCode + ' = +' + enc.offset + '</span>, and names <span class="mono">' +
-        hiddenInfo.label + '</span>!'
-    ];
-
-    stepTextEl.innerHTML = descriptions[step];
-    Animate.popIn(stepVisualEl);
+      statusEl.textContent = prefix + 'The hidden card is ' + hiddenInfo.label + ' (' + hiddenInfo.rank + ' of ' + hiddenInfo.suitName + ').';
+      statusEl.hidden = false;
+      bannerTitleEl.textContent = 'Hidden card: ' + hiddenInfo.label;
+      bannerEl.hidden = false;
+      secret.unlock();
+      Shell.sound(isWrong ? 'retry' : 'success', 0.65);
+    }, 220);
   }
 
-  stepPrevBtn.addEventListener('click', function () {
-    stopAutoplay();
-    if (state.stepIndex > 0) {
-      state.stepIndex--;
-      renderWorkedStep();
-    }
-  });
-
-  stepNextBtn.addEventListener('click', function () {
-    stopAutoplay();
-    if (state.stepIndex < 3) {
-      state.stepIndex++;
-      renderWorkedStep();
-    }
-  });
-
-  stepAutoBtn.addEventListener('click', function () {
-    if (state.autoplayTimer) {
-      stopAutoplay();
+  pickerEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-card-id]');
+    if (!btn) return;
+    errorEl.hidden = true;
+    var id = Number(btn.getAttribute('data-card-id'));
+    var idx = selected.indexOf(id);
+    if (idx !== -1) {
+      selected.splice(idx, 1);
+      Shell.sound('key');
+      syncPickerUI();
       return;
     }
-    state.stepIndex = 0;
-    renderWorkedStep();
-    stepAutoBtn.textContent = 'Pause';
-    state.autoplayTimer = setInterval(function () {
-      if (state.stepIndex < 3) {
-        state.stepIndex++;
-        renderWorkedStep();
-      } else {
-        stopAutoplay();
-      }
-    }, 1800);
+    if (selected.length >= 5) return;
+    selected.push(id);
+    Shell.sound('key');
+    syncPickerUI();
+    if (selected.length === 5) {
+      dealHand(selected.slice());
+    }
   });
 
-  useLastHandBtn.addEventListener('click', function () {
-    if (!state.lastPlayedHand) return;
-    stopAutoplay();
-    state.workedHand = state.lastPlayedHand.slice();
-    state.stepIndex = 0;
-    renderWorkedStep();
+  randomBtn.addEventListener('click', function () {
+    Shell.sound('shuffle');
+    var hand = Logic.randomHand();
+    selected = hand.slice();
+    dealHand(hand);
   });
 
-  document.getElementById('use-sample-hand-btn').addEventListener('click', function () {
-    stopAutoplay();
-    state.workedHand = DEFAULT_WORKED_HAND.slice();
-    state.stepIndex = 0;
-    renderWorkedStep();
+  clearBtn.addEventListener('click', function () {
+    Shell.sound('key');
+    resetAll();
   });
 
-  // Initial Setup
-  buildDeckPicker();
-  populateGuessSelectors();
-  resetPlayState();
-  updateWorkedExampleControls();
-  renderWorkedStep();
+  resetBtn.addEventListener('click', function () {
+    Shell.stopSound();
+    Shell.sound('tile');
+    resetAll();
+  });
+
+  openSecretBtn.addEventListener('click', function () {
+    secret.open();
+  });
+
+  window.addEventListener('pagehide', cancelTimers);
+  buildPicker();
+  syncPickerUI();
 })();

@@ -2,88 +2,129 @@
   'use strict';
 
   var Logic = window.HiddenDigitLogic;
-  var Animate = window.MathsDayAnimate;
+  var Shell = window.QED_PAGE_SHELL;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  var form = document.getElementById('hd-form');
   var inputEl = document.getElementById('hd-input');
-  var goBtn = document.getElementById('hd-go-btn');
-  var resetBtn = document.getElementById('hd-reset-btn');
   var errorEl = document.getElementById('hd-error');
-  var resultEl = document.getElementById('hd-result');
+  var outEl = document.getElementById('hd-output');
+  var statusEl = document.getElementById('hd-status');
+  var exampleBtn = document.getElementById('hd-example-btn');
+  var resetBtn = document.getElementById('reset');
+  var bannerEl = document.getElementById('hd-banner');
+  var bannerTitleEl = document.getElementById('hd-banner-title');
+  var openSecretBtn = document.getElementById('hd-open-secret');
 
-  window.MathsDayShell.mountShell({ rootPath: '../..' });
+  var RULE_HTML =
+    '<p><strong>Casting Out Nines:</strong> Because <code>10 ≡ 1 (mod 9)</code>, every number leaves the same remainder when divided by 9 as the sum of its digits.</p>' +
+    '<p>Rearranging a number keeps its digit sum unchanged, so the original and shuffled numbers share the same remainder mod 9. Their difference is always a <strong>multiple of 9</strong>.</p>' +
+    '<p><strong>Example:</strong> <code>9630 − 6039 = 3591</code>. Entering <code>351</code> gives <code>3 + 5 + 1 = 9</code>. Since zero cannot be hidden (0 and 9 have the same remainder mod 9), the hidden digit must be <strong>9</strong>.</p>' +
+    '<p><strong>Real-World Connection:</strong> Mod-9/10/11 check digits protect ISBN book numbers, IBAN bank codes, Aadhaar numbers, and credit card Luhn checks against typos and digit swaps.</p>';
 
-  var stepper = window.MathsDayStepper.create({
-    counterId: 'hd-step-counter',
-    visualId: 'hd-step-visual',
-    textId: 'hd-step-text',
-    prevId: 'hd-step-prev',
-    nextId: 'hd-step-next',
-    autoId: 'hd-step-auto',
-    steps: [
-      {
-        visual: '<div class="digit-tiles"><span class="digit-tile">7</span><span class="digit-tile">4</span><span class="digit-tile">1</span><span class="digit-tile">2</span><span class="digit-tile" style="border:none;background:none;">−</span><span class="digit-tile">1</span><span class="digit-tile">2</span><span class="digit-tile">4</span><span class="digit-tile">7</span></div>',
-        text: '<strong>1. Pick &amp; Shuffle:</strong> Start with <span class="mono">7412</span> and shuffle its digits to get <span class="mono">1247</span>. Both numbers have the exact same digit sum (<span class="mono">7+4+1+2 = 14</span>).'
-      },
-      {
-        visual: '<div class="digit-tiles"><span class="digit-tile digit-tile--circled">6</span><span class="digit-tile">1</span><span class="digit-tile">6</span><span class="digit-tile">5</span></div>',
-        text: '<strong>2. Subtract &amp; Circle:</strong> <span class="mono">7412 − 1247 = 6165</span>. Every difference of two same-digit-sum numbers is a multiple of <span class="mono">9</span>. Circle <span class="mono">6</span> and type <span class="mono">165</span>.'
-      },
-      {
-        visual: '<div class="digit-tiles"><span class="digit-tile">1</span><span class="digit-tile" style="border:none;background:none;">+</span><span class="digit-tile">6</span><span class="digit-tile" style="border:none;background:none;">+</span><span class="digit-tile">5</span><span class="digit-tile" style="border:none;background:none;">=</span><span class="digit-tile">12</span></div>',
-        text: '<strong>3. Sum the Remaining Digits:</strong> <span class="mono">1 + 6 + 5 = 12</span>. What is the next multiple of <span class="mono">9</span> above <span class="mono">12</span>? It is <span class="mono">18</span>!'
-      },
-      {
-        visual: '<div class="digit-tiles"><span class="digit-tile">18</span><span class="digit-tile" style="border:none;background:none;">−</span><span class="digit-tile">12</span><span class="digit-tile" style="border:none;background:none;">=</span><span class="digit-tile digit-tile--circled">6</span></div>',
-        text: '<strong>4. Reveal the Circled Digit:</strong> <span class="mono">18 − 12 = 6</span>. (If your remaining sum were already divisible by 9, only <span class="mono">9</span> works because <span class="mono">0</span> cannot be circled!)'
-      }
-    ]
+  var secret = Shell.createSecretController({
+    gameId: '04',
+    alwaysAvailable: true,
+    ruleHtml: RULE_HTML,
+    onReset: function () { resetAll(); }
   });
 
-  var gate = window.MathsDaySecretGate.init({
-    onReset: function () {
-      stepper.reset();
-      resetPlay();
-    },
-    onUnlock: function () {
-      stepper.reset();
-    }
-  });
+  var timers = [];
+  var ticket = 0;
 
-  document.getElementById('hero-play-btn').addEventListener('click', function () {
-    gate.switchTab('play');
-    document.getElementById('panel-play').scrollIntoView({
-      behavior: Animate.prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start'
-    });
-    inputEl.focus();
-  });
+  function cancelTimers() {
+    ticket++;
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
 
-  function resetPlay() {
+  function later(fn, ms) {
+    if (reduce.matches) { fn(); return; }
+    timers.push(setTimeout(fn, ms));
+  }
+
+  function resetAll() {
+    cancelTimers();
     inputEl.value = '';
+    outEl.textContent = '?';
+    outEl.classList.remove('magic-result');
+    errorEl.hidden = true;
     errorEl.textContent = '';
-    resultEl.hidden = true;
-    resultEl.innerHTML = '';
+    statusEl.textContent = '';
+    bannerEl.hidden = true;
+    secret.close();
   }
 
-  function runRead() {
+  function reveal(e) {
+    if (e) e.preventDefault();
+    cancelTimers();
+    errorEl.hidden = true;
     errorEl.textContent = '';
+    outEl.classList.remove('magic-result');
+    bannerEl.hidden = true;
+
+    var res;
     try {
-      var res = Logic.findHiddenDigit(inputEl.value);
-      resultEl.hidden = false;
-      resultEl.className = 'result-box result-box--success';
-      resultEl.innerHTML =
-        '<div><div class="muted" style="font-size: var(--text-xs);">You circled</div><div class="big-display">' +
-        res.hiddenDigit + '</div></div><span class="badge badge--success">Detected</span>';
-      Animate.popIn(resultEl);
+      res = Logic.findHiddenDigit(inputEl.value);
     } catch (err) {
-      resultEl.hidden = true;
-      errorEl.textContent = err && err.message ? err.message : 'Enter at least two digits.';
+      outEl.textContent = '?';
+      statusEl.textContent = '';
+      errorEl.textContent = err && err.message ? err.message : 'Enter at least two digits (0–9 only).';
+      errorEl.hidden = false;
+      Shell.sound('retry');
+      return;
     }
+
+    var id = ticket;
+    statusEl.textContent = 'Reading the digits…';
+    Shell.sound('magic');
+
+    if (!reduce.matches) {
+      for (var i = 0; i < 8; i++) {
+        (function (step) {
+          later(function () {
+            if (id === ticket) {
+              outEl.textContent = String((step * 5 + 3) % 9 + 1);
+            }
+          }, 55 * step);
+        })(i);
+      }
+    }
+
+    later(function () {
+      if (id !== ticket) return;
+      outEl.textContent = String(res.hiddenDigit);
+      outEl.classList.add('magic-result');
+      statusEl.textContent = 'You circled ' + res.hiddenDigit + '!';
+      bannerTitleEl.textContent = 'You circled ' + res.hiddenDigit + '!';
+      bannerEl.hidden = false;
+      secret.unlock();
+      Shell.sound('flip', 0.68);
+    }, 460);
   }
 
-  goBtn.addEventListener('click', runRead);
-  resetBtn.addEventListener('click', resetPlay);
-  inputEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') runRead();
+  inputEl.addEventListener('input', function () {
+    cancelTimers();
+    outEl.classList.remove('magic-result');
+    outEl.textContent = '?';
+    errorEl.hidden = true;
+    statusEl.textContent = '';
+    bannerEl.hidden = true;
   });
+
+  form.addEventListener('submit', reveal);
+  exampleBtn.addEventListener('click', function () {
+    inputEl.value = '351';
+    Shell.sound('key');
+    reveal();
+  });
+  resetBtn.addEventListener('click', function () {
+    Shell.stopSound();
+    Shell.sound('tile');
+    resetAll();
+  });
+  openSecretBtn.addEventListener('click', function () {
+    secret.open();
+  });
+  window.addEventListener('pagehide', cancelTimers);
 })();

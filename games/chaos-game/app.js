@@ -2,102 +2,134 @@
   'use strict';
 
   var Logic = window.ChaosGameLogic;
-  var Animate = window.MathsDayAnimate;
+  var Shell = window.QED_PAGE_SHELL;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var UNLOCK_DOTS = 6000;
+  var COLORS = ['#d43811', '#5243af', '#006959'];
 
-  var state = {
-    point: { x: 160, y: 200 },
-    totalDots: 0
-  };
-
+  var plotEl = document.getElementById('cg-plot');
   var canvas = document.getElementById('cg-canvas');
   var ctx = canvas.getContext('2d');
-  var countBadge = document.getElementById('cg-count');
+  var countEl = document.getElementById('cg-count');
+  var gateNoteEl = document.getElementById('cg-gate-note');
   var add100Btn = document.getElementById('cg-100-btn');
   var add3000Btn = document.getElementById('cg-3000-btn');
-  var resetBtn = document.getElementById('cg-reset-btn');
+  var resetBtn = document.getElementById('reset');
+  var bannerEl = document.getElementById('cg-banner');
+  var openSecretBtn = document.getElementById('cg-open-secret');
 
-  window.MathsDayShell.mountShell({ rootPath: '../..' });
+  var RULE_HTML =
+    '<p><strong>Iterated Function System (IFS):</strong> Each dot jumps halfway toward a randomly chosen corner via <code>Pₙ₊₁ = (Pₙ + V) / 2</code>.</p>' +
+    '<p>The three maps shrink the entire triangle into three half-sized sub-triangles occupying the top, bottom-left, and bottom-right — leaving the central upside-down hole completely unreachable.</p>' +
+    '<p>Repeating at every scale builds the <strong>Sierpiński triangle</strong>, a self-similar fractal of dimension <code>log 3 / log 2 ≈ 1.585</code>.</p>' +
+    '<p><strong>Real-World Connection:</strong> IFS powers fractal image compression, procedural landscapes in graphics, and compact broadband Sierpiński fractal antennas inside mobile phones.</p>';
 
-  var stepper = window.MathsDayStepper.create({
-    counterId: 'cg-step-counter',
-    visualId: 'cg-step-visual',
-    textId: 'cg-step-text',
-    prevId: 'cg-step-prev',
-    nextId: 'cg-step-next',
-    autoId: 'cg-step-auto',
-    steps: [
-      {
-        visual: '<div class="result-box" style="margin-top:0;"><span class="mono">Pick 3 corners A, B, C and any starting point P₀</span></div>',
-        text: '<strong>1. Three Halfway Maps:</strong> Each jump averages your current point with one corner: <span class="mono">Pₙ₊₁ = (Pₙ + V) / 2</span>, shrinking distances by <span class="mono">1/2</span> toward that corner.'
-      },
-      {
-        visual: '<div class="result-box" style="margin-top:0;"><span class="mono">Halfway to A → top copy · Halfway to B → left copy · Halfway to C → right copy</span></div>',
-        text: '<strong>2. Why the Middle Stays Empty:</strong> Any point inside the triangle lands inside one of the 3 smaller half-sized sub-triangles — never inside the upside-down central hole (after the first couple of jumps)!'
-      },
-      {
-        visual: '<div class="result-box result-box--success" style="margin-top:0;"><span class="mono">Unique Attractor = Sierpiński Triangle (dimension log₂ 3 ≈ 1.585)</span></div>',
-        text: '<strong>3. Self-Similar Fractal Order from Chaos:</strong> Repeating those random contractions carves out holes at every scale, revealing the <strong>Sierpiński triangle</strong>!'
-      }
-    ]
+  var secret = Shell.createSecretController({
+    gameId: '09',
+    alwaysAvailable: true,
+    ruleHtml: RULE_HTML,
+    onReset: function () { resetCanvas(); }
   });
 
-  var gate = window.MathsDaySecretGate.init({
-    onReset: function () {
-      stepper.reset();
-      resetCanvas();
-    },
-    onUnlock: function () {
-      stepper.reset();
-    }
-  });
-
-  document.getElementById('hero-play-btn').addEventListener('click', function () {
-    gate.switchTab('play');
-    document.getElementById('panel-play').scrollIntoView({
-      behavior: Animate.prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start'
-    });
-  });
+  var point = { x: 160, y: 200 };
+  var totalDots = 0;
+  var queued = 0;
+  var running = false;
+  var rafId = null;
 
   function drawVertices() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    var colors = ['#8B1A1A', '#17365D', '#0F2440'];
     Logic.VERTICES.forEach(function (v, i) {
-      ctx.fillStyle = colors[i];
+      ctx.fillStyle = COLORS[i];
       ctx.beginPath();
-      ctx.arc(v.x, v.y, 5, 0, Math.PI * 2);
+      ctx.arc(v.x, v.y, 6, 0, Math.PI * 2);
       ctx.fill();
     });
   }
 
-  function addDots(n) {
-    var batch = Logic.generatePoints(state.point, n);
-    state.point = batch.lastPoint;
-    state.totalDots += n;
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    queued = 0;
+    running = false;
+    plotEl.classList.remove('running');
+  }
 
-    ctx.fillStyle = '#17365D';
-    batch.points.forEach(function (pt) {
-      ctx.fillRect(pt.x, pt.y, 1.6, 1.6);
-    });
+  function updateCountUI() {
+    countEl.textContent = totalDots.toLocaleString('en-US');
+    if (totalDots >= UNLOCK_DOTS) {
+      gateNoteEl.textContent = 'Secret unlocked! Add more dots to sharpen the fractal.';
+      bannerEl.hidden = false;
+      secret.unlock();
+    } else {
+      var remaining = UNLOCK_DOTS - totalDots;
+      gateNoteEl.textContent = remaining.toLocaleString('en-US') + ' more dots to unlock the secret.';
+    }
+  }
 
-    countBadge.textContent = state.totalDots.toLocaleString() + ' dots';
-    Animate.pulse(countBadge);
+  function tick() {
+    if (queued <= 0) {
+      running = false;
+      rafId = null;
+      plotEl.classList.remove('running');
+      Shell.sound('step', 0.55);
+      return;
+    }
+
+    var count = reduce.matches ? queued : Math.min(queued, Math.max(8, Math.ceil(queued / 11)));
+    for (var i = 0; i < count; i++) {
+      var vIdx = Math.floor(Math.random() * 3);
+      point = Logic.stepPoint(point, vIdx);
+      ctx.fillStyle = COLORS[vIdx];
+      ctx.fillRect(point.x - 1, point.y - 1, 2, 2);
+    }
+
+    totalDots += count;
+    queued -= count;
+    updateCountUI();
+
+    if (queued > 0) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      running = false;
+      rafId = null;
+      plotEl.classList.remove('running');
+      Shell.sound('step', 0.55);
+    }
+  }
+
+  function enqueue(n) {
+    Shell.sound('dots');
+    plotEl.classList.add('running');
+    queued += n;
+    if (!running) {
+      running = true;
+      tick();
+    }
   }
 
   function resetCanvas() {
-    state.point = { x: 160, y: 200 };
-    state.totalDots = 0;
+    stopLoop();
+    point = { x: 160, y: 200 };
+    totalDots = 0;
+    bannerEl.hidden = true;
     drawVertices();
-    countBadge.textContent = '0 dots';
+    updateCountUI();
   }
 
-  add100Btn.addEventListener('click', function () {
-    addDots(100);
+  add100Btn.addEventListener('click', function () { enqueue(100); });
+  add3000Btn.addEventListener('click', function () { enqueue(3000); });
+  resetBtn.addEventListener('click', function () {
+    Shell.stopSound();
+    Shell.sound('tile');
+    resetCanvas();
   });
-  add3000Btn.addEventListener('click', function () {
-    addDots(3000);
+  openSecretBtn.addEventListener('click', function () {
+    secret.open();
   });
-  resetBtn.addEventListener('click', resetCanvas);
+  window.addEventListener('pagehide', stopLoop);
 
   resetCanvas();
 })();
