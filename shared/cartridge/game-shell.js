@@ -355,6 +355,12 @@
         triggerBtn.addEventListener('click', activate);
       }
 
+      document.addEventListener('click', function (event) {
+        if (opening && event.target.closest('a[href], #qr, #all, #mixer')) {
+          clearPending();
+        }
+      }, true);
+
       global.addEventListener('pagehide', clearPending);
 
       return {

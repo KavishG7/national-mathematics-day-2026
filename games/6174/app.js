@@ -62,6 +62,7 @@
 
   function solve() {
     cancelRun();
+    secret.lock();
     receiptEl.classList.remove('stamped');
     inputEl.classList.remove('lcd-error');
     bannerEl.hidden = true;

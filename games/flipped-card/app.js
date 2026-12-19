@@ -107,7 +107,8 @@
     phaseBadgeEl.textContent = badges[state.phase];
     headingEl.textContent = headings[state.phase];
     statusEl.textContent = msgs[state.phase];
-    statsEl.textContent = countDark(n) + ' dark squares' + (n === 6 ? ' · Parity border added' : '');
+    var darkCount = countDark(n);
+    statsEl.textContent = darkCount + (darkCount === 1 ? ' dark square' : ' dark squares') + (n === 6 ? ' · Parity border added' : '');
     nextBtn.textContent = btnLabels[state.phase];
     nextBtn.disabled = state.phase === 1;
     undoBtn.hidden = state.phase !== 2;
