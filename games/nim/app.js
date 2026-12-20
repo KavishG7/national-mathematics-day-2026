@@ -9,14 +9,12 @@
   var plankEl = document.getElementById('nim-plank');
   var statusEl = document.getElementById('nim-status');
   var rowInfoEl = document.getElementById('nim-row-info');
-  var takeBtn = document.getElementById('nim-take-btn');
   var humanBtn = document.getElementById('start-human-btn');
   var laptopBtn = document.getElementById('start-laptop-btn');
   var logEl = document.getElementById('nim-log');
   var resetBtn = document.getElementById('reset');
   var bannerEl = document.getElementById('nim-banner');
   var bannerTitleEl = document.getElementById('nim-banner-title');
-  var openSecretBtn = document.getElementById('nim-open-secret');
 
   var RULE_HTML =
     '<p><strong>Binary Nim-Sum (XOR):</strong> Write each row count in binary: <code>3 = 011₂</code>, <code>5 = 101₂</code>, <code>7 = 111₂</code>. Combining them with bitwise XOR gives <code>001 ≠ 0</code> because the 1s column is odd.</p>' +
@@ -33,7 +31,6 @@
   });
 
   var piles = Logic.INITIAL_PILES.slice();
-  var choice = null; // [rowIdx, startStoneIdx]
   var locked = false;
   var ended = false;
   var computerFirst = false;
@@ -58,14 +55,12 @@
   }
 
   function render() {
-    var activeAct = document.activeElement && document.activeElement.getAttribute('data-act');
     plankEl.innerHTML = piles.map(function (count, i) {
       var stonesHtml = '';
       for (var j = 0; j < count; j++) {
-        var picked = choice && choice[0] === i && j >= choice[1];
         var takeNum = count - j;
         stonesHtml +=
-          '<button type="button" class="stone' + (picked ? ' picked' : '') + '" ' +
+          '<button type="button" class="stone" ' +
           'data-act="' + i + '-' + j + '" ' +
           'aria-label="Take ' + takeNum + ' from row ' + ROW_NAMES[i] + '" ' +
           (locked || ended ? 'disabled' : '') + '></button>';
@@ -76,21 +71,27 @@
       return '<div class="stones"><b>' + ROW_NAMES[i] + '</b>' + stonesHtml + '</div>';
     }).join('');
 
-    if (choice) {
-      var takeCount = piles[choice[0]] - choice[1];
-      rowInfoEl.textContent = 'Row ' + ROW_NAMES[choice[0]] + '  /  ' + takeCount + ' selected';
-    } else {
-      rowInfoEl.textContent = piles.join('   ·   ');
-    }
-
-    takeBtn.disabled = !choice || ended || locked;
+    rowInfoEl.textContent = piles.join('   ·   ');
     humanBtn.setAttribute('aria-pressed', String(!computerFirst));
     laptopBtn.setAttribute('aria-pressed', String(computerFirst));
+  }
 
-    if (activeAct) {
-      var restore = plankEl.querySelector('[data-act="' + activeAct + '"]');
-      if (restore && !restore.disabled) restore.focus({ preventScroll: true });
+  function clearPreview() {
+    plankEl.querySelectorAll('.picked').forEach(function (b) {
+      b.classList.remove('picked');
+    });
+    rowInfoEl.textContent = piles.join('   ·   ');
+  }
+
+  function preview(btn) {
+    if (!btn || locked || ended || btn.disabled) return;
+    clearPreview();
+    var pos = btn.dataset.act.split('-').map(Number);
+    var count = piles[pos[0]] - pos[1];
+    for (var stone = btn; stone; stone = stone.nextElementSibling) {
+      stone.classList.add('picked');
     }
+    rowInfoEl.textContent = 'Row ' + ROW_NAMES[pos[0]] + ' · Take ' + count;
   }
 
   function finishIfOver(who) {
@@ -109,7 +110,7 @@
   function animateRemoval(rowIdx, startIdx, onComplete) {
     var token = runToken;
     locked = true;
-    takeBtn.disabled = true;
+    clearPreview();
     plankEl.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
     var rowButtons = plankEl.children[rowIdx].querySelectorAll('button');
     var removedCount = rowButtons.length - startIdx;
@@ -135,14 +136,14 @@
     }, 235 + 47 * removedCount);
   }
 
-  function laptopTurn() {
+  function laptopTurn(keyboardRow) {
     var token = runToken;
     locked = true;
-    choice = null;
     statusEl.textContent = 'Laptop’s turn…';
     render();
 
-    later(function () {
+    // Leave input locked for the reply even when animations are disabled.
+    timers.push(setTimeout(function () {
       if (token !== runToken || ended) return;
       var move = Logic.computeComputerMove(piles);
       var startIdx = piles[move.row] - move.take;
@@ -151,21 +152,25 @@
         statusEl.textContent = 'Laptop took ' + move.take + ' from row ' + ROW_NAMES[move.row] + '. Your turn.';
         if (!finishIfOver('Laptop wins.')) {
           render();
+          if (keyboardRow !== undefined && document.activeElement === document.body) {
+            var sameRow = plankEl.children[keyboardRow].querySelectorAll('.stone');
+            var next = sameRow[sameRow.length - 1] || plankEl.querySelector('.stone');
+            if (next) next.focus({ preventScroll: true });
+          }
         }
       });
-    }, 570);
+    }, reduce.matches ? 350 : 570));
   }
 
   function startNewGame(laptopStarts) {
     cancelTimers();
     secret.lock();
     piles = Logic.INITIAL_PILES.slice();
-    choice = null;
     ended = false;
     locked = false;
     computerFirst = Boolean(laptopStarts);
     bannerEl.hidden = true;
-    logEl.innerHTML = '<p>Rows start at 3, 5 and 7. Take the final stone to win.</p>';
+    logEl.innerHTML = '<p>To take just one, choose the rightmost stone.</p>';
 
     if (computerFirst) {
       statusEl.textContent = 'Laptop starts…';
@@ -177,26 +182,37 @@
     }
   }
 
+  // Previews never mutate the piles. A native click covers mouse, touch and keyboard.
+  plankEl.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'touch') preview(e.target.closest('.stone'));
+  });
+  plankEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') preview(e.target.closest('.stone'));
+  });
+  plankEl.addEventListener('pointerout', function (e) {
+    if (e.target.closest('.stone')) clearPreview();
+  });
+  plankEl.addEventListener('pointercancel', clearPreview);
+  plankEl.addEventListener('focusin', function (e) {
+    if (e.target.matches('.stone:focus-visible')) preview(e.target);
+  });
+  plankEl.addEventListener('focusout', clearPreview);
+  plankEl.addEventListener('keydown', function (e) {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+  });
+
   plankEl.addEventListener('click', function (e) {
     if (locked || ended) return;
     var btn = e.target.closest('button[data-act]');
     if (!btn || btn.disabled) return;
     var parts = btn.getAttribute('data-act').split('-').map(Number);
-    Shell.sound('tile');
-    choice = parts;
-    render();
-  });
-
-  takeBtn.addEventListener('click', function () {
-    if (locked || ended || !choice) return;
-    var rowIdx = choice[0];
-    var startIdx = choice[1];
-    choice = null;
+    var rowIdx = parts[0];
+    var startIdx = parts[1];
+    var fromKeyboard = e.detail === 0;
     animateRemoval(rowIdx, startIdx, function (removedCount) {
       appendLog('You took ' + removedCount + ' from row ' + ROW_NAMES[rowIdx] + ' → [' + piles.join(', ') + ']');
-      render();
       if (!finishIfOver('You win!')) {
-        laptopTurn();
+        laptopTurn(fromKeyboard ? rowIdx : undefined);
       }
     });
   });

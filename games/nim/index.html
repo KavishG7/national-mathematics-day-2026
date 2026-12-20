@@ -8,6 +8,16 @@
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
+  <style>
+    /* Keep the hit area steady as the pointer moves across a row. */
+    #nim-plank .stone { touch-action: manipulation; }
+    #nim-plank .stone:enabled:hover, #nim-plank .stone.picked { transform: none; }
+    #nim-plank .stone:enabled:hover:not(.picked):not(:focus-visible) { outline: none; }
+    #nim-plank .stone:focus-visible { outline: 3px solid #132321; outline-offset: 2px; }
+    #nim-row-info { font-size: clamp(16px, 2vw, 26px); }
+    .nim .starter-row, .nim .nim-log { grid-column: 1 / -1; }
+    .nim .starter-row .key { grid-column: auto; }
+  </style>
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -20,7 +30,7 @@
         <button type="button" id="reset">↻ Reset</button>
       </div>
       <h1 tabindex="-1">Last Stone Standing</h1>
-      <p class="hint">Rows of 3, 5 and 7 stones. Select a stone to preview taking it and every stone to its right. Take the last stone to win.</p>
+      <p class="hint">Tap or click a stone to take it and every stone to its right. Take the last stone to win.</p>
 
       <div id="surface">
         <div class="split nim">
@@ -30,13 +40,12 @@
             <div class="serial">NIM &nbsp; / &nbsp; 03</div>
             <h2 id="nim-status" role="status">Your turn</h2>
             <div class="rowInfo" id="nim-row-info">3 &nbsp;·&nbsp; 5 &nbsp;·&nbsp; 7</div>
-            <button type="button" class="key primary" id="nim-take-btn" disabled>Take stones</button>
             <div class="starter-row" role="group" aria-label="Who starts">
               <button type="button" class="key" id="start-human-btn" aria-pressed="true">You start</button>
               <button type="button" class="key" id="start-laptop-btn" aria-pressed="false">Laptop starts</button>
             </div>
             <div class="nim-log" id="nim-log" aria-live="polite">
-              <p>Select stones in any row, then press <strong>Take stones</strong>.</p>
+              <p>To take just one, choose the rightmost stone.</p>
             </div>
           </div>
         </div>
