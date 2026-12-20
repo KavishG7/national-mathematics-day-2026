@@ -31,7 +31,6 @@
 .boot-line:before{content:'';height:100%;display:block;background:repeating-linear-gradient(90deg,#fc622a 0 15px,transparent 15px 19px);transform-origin:left}
 .started .boot-line:before{animation:fill-meter .69s steps(20) both}
 @keyframes fill-meter{from{transform:scaleX(0)}}
-.skip{position:absolute;right:4%;bottom:6%;padding:10px 15px;min-height:44px;border:1px solid #ffffff65;border-radius:8px;font:14px var(--digits)}
 .ejecting .cart[data-distance="0"]{animation:eject .77s cubic-bezier(.16,.7,.27,1) both}
 .ejecting .cart[data-distance="0"]:after,.ejecting #stage:before{animation:appear .25s .48s both}
 .ejecting .bay:after{animation:cool .6s}

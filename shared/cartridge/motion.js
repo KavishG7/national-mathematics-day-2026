@@ -52,11 +52,10 @@
     void root.offsetWidth;
     root.classList.remove('locked');
     const text=['NUMBER THEORY','TIME DILATION','NIM','DIVISIBILITY','PARITY','PERMUTATIONS','PREDICTION','CARD TRICK','FRACTALS'];
-    boot.innerHTML='<div class="boot-art"><img alt=""><div><small></small><strong></strong><div class="boot-line"></div></div></div><button type="button" class="skip">Skip intro →</button>';
+    boot.innerHTML='<div class="boot-art"><img alt=""><div><small></small><strong></strong><div class="boot-line"></div></div></div>';
     boot.querySelector('img').src=game.cover;
     boot.querySelector('small').textContent='Q.E.D CREW   /   '+game.id+'   ·   '+text[Number(game.id)-1];
     boot.querySelector('strong').textContent=game.title;
-    boot.querySelector('button').onclick=clear;
     root.classList.add('started');play('boot',.86,1+(Number(game.id)-5)*.022);
     after(850,()=>{root.classList.remove('started','closed');play('shutter',.4)});
     after(1180,clear);
