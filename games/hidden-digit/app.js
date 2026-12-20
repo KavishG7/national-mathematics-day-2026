@@ -121,6 +121,13 @@
     Shell.sound('key');
     reveal();
   });
+  document.getElementById('hd-again-btn').addEventListener('click', function () {
+    resetBtn.click();
+    var target = inputEl;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
+  });
+
   resetBtn.addEventListener('click', function () {
     Shell.stopSound();
     Shell.sound('tile');

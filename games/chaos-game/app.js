@@ -58,7 +58,11 @@
     plotEl.classList.remove('running');
   }
 
+  var clearBtn = document.getElementById('cg-clear-btn');
+  clearBtn.addEventListener('click', function () { resetBtn.click(); });
+
   function updateCountUI() {
+    clearBtn.disabled = totalDots === 0 && queued === 0;
     countEl.textContent = totalDots.toLocaleString('en-US');
     if (totalDots >= UNLOCK_DOTS) {
       gateNoteEl.textContent = 'Secret unlocked! Add more dots to sharpen the fractal.';

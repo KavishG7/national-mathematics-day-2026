@@ -64,7 +64,7 @@
       route: 'games/flipped-card/index.html',
       canonicalPath: 'games/flipped-card/',
       cover: 'shared/cartridge/assets/carts/05.webp',
-      challenge: 'Make any pattern on a 5×5 board, expand it, flip one secret square — the laptop catches it every time.'
+      challenge: 'Hide a flip, then pass the board. Can your partner catch the changed square?'
     },
     {
       id: '06',
@@ -88,7 +88,7 @@
       route: 'games/mind-reader/index.html',
       canonicalPath: 'games/mind-reader/',
       cover: 'shared/cartridge/assets/carts/07.webp',
-      challenge: 'Press F or J as randomly as you can — can you keep the laptop under 50% after 100 presses?'
+      challenge: 'Press F or J at least 100 times. Can you keep the Oracle below 50%?'
     },
     {
       id: '08',

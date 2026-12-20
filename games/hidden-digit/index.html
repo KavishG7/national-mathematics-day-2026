@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
+  <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -74,7 +75,10 @@
 
       <div class="secret-inline-banner" id="hd-banner" hidden>
         <p><strong id="hd-banner-title">Revealed!</strong> See why casting out nines catches the missing digit every time.</p>
-        <button type="button" class="key primary" id="hd-open-secret">Learn the secret →</button>
+        <div class="round-actions">
+          <button type="button" class="key primary" id="hd-again-btn">↻ Try another number</button>
+          <button type="button" class="key" id="hd-open-secret">Learn the secret →</button>
+        </div>
       </div>
     </section>
   </main>

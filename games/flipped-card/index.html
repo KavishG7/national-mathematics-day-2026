@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
+  <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -52,23 +53,32 @@
         <button type="button" id="reset">↻ Reset</button>
       </div>
       <h1 tabindex="-1">Whodunit Square</h1>
-      <p class="hint">Make any pattern on the 5×5 board, expand it, then flip one secret square — the detective catches it every time.</p>
+      <p class="hint">Two players, one screen. Hide a flip while your partner looks away. Can they find it from the final board alone?</p>
 
       <div id="surface">
         <div class="split casefile">
           <div class="sheet">
             <div class="serial">Exhibit A &nbsp; / &nbsp; <span id="fc-size">5 × 5</span></div>
-            <div class="coord-labels" id="fc-col-labels" style="--n:5" aria-hidden="true"></div>
-            <div class="matrix" id="fc-grid" style="--n:5" role="group" aria-label="Flip board"></div>
+            <div class="fc-board" id="fc-board">
+              <div class="coord-labels" id="fc-col-labels" style="--n:5" aria-hidden="true"></div>
+              <div id="fc-row-labels" aria-hidden="true"></div>
+              <div class="matrix" id="fc-grid" style="--n:5" role="group" aria-label="Flip board"></div>
+              <div id="fc-seal" hidden>
+                <span>Evidence &nbsp; / &nbsp; 05</span>
+                <strong>Sealed</strong>
+                <span>Pass to the detective</span>
+              </div>
+            </div>
+            <p class="fc-note" id="fc-note"></p>
           </div>
 
           <div class="folder">
             <div class="serial">Case file &nbsp; / &nbsp; 05</div>
-            <span class="phase-badge" id="fc-phase-badge">Step 1 of 3</span>
+            <span class="phase-badge" id="fc-phase-badge">Player 1 · Witness</span>
             <h2 id="fc-heading">Set the trap</h2>
             <p id="fc-status" role="status">Make a 5 × 5 pattern. Toggle as many squares as you like.</p>
             <div class="folder-stats" id="fc-stats">0 dark squares</div>
-            <div class="folder-actions">
+            <div class="folder-actions" id="fc-actions">
               <button type="button" class="key primary" id="fc-next-btn">Expand &amp; continue</button>
               <button type="button" class="key" id="fc-undo-btn" hidden>Undo flip</button>
             </div>
@@ -79,8 +89,11 @@
       </div>
 
       <div class="secret-inline-banner" id="fc-banner" hidden>
-        <p><strong id="fc-banner-title">Case closed!</strong> Replay the row-and-column parity intersection on your own board.</p>
-        <button type="button" class="key primary" id="fc-open-secret">Learn the secret →</button>
+        <p><strong id="fc-banner-title">Case closed!</strong> Switch roles or open the case notes.</p>
+        <div class="round-actions">
+          <button type="button" class="key primary" id="fc-again-btn">↻ New case</button>
+          <button type="button" class="key" id="fc-open-secret">Learn the secret →</button>
+        </div>
       </div>
     </section>
   </main>

@@ -248,6 +248,13 @@
     resetAll();
   });
 
+  document.getElementById('fc5-again-btn').addEventListener('click', function () {
+    resetBtn.click();
+    var target = pickerEl.querySelector('button');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
+  });
+
   resetBtn.addEventListener('click', function () {
     Shell.stopSound();
     Shell.sound('tile');

@@ -17,9 +17,7 @@
   var randomBtn = document.getElementById('fc-random-btn');
   var errorEl = document.getElementById('fc-error');
   var resetBtn = document.getElementById('reset');
-  var bannerEl = document.getElementById('fc-banner');
   var bannerTitleEl = document.getElementById('fc-banner-title');
-  var openSecretBtn = document.getElementById('fc-open-secret');
 
   var RULE_HTML =
     '<p><strong>2D Even Parity Code:</strong> When the board expands from 5×5 to 6×6, row 6 and column 6 are computed via XOR so every single row and every single column contains an <strong>even</strong> number of dark squares.</p>' +
@@ -34,216 +32,190 @@
     onReset: function () { resetGame(); }
   });
 
-  var state = {
-    grid: Logic.createEmptyGrid(6),
-    phase: 0, // 0: 5x5 setup, 1: 6x6 wait for single flip, 2: single flip locked / ready to reveal, 3: revealed
-    flippedCell: null, // { row, col } once visitor flips exactly one square
-    result: null
-  };
-  var timers = [];
-  var runToken = 0;
+  var board = document.getElementById('fc-board');
+  var rows = document.getElementById('fc-row-labels');
+  var seal = document.getElementById('fc-seal');
+  var note = document.getElementById('fc-note');
+  var actions = document.getElementById('fc-actions');
+  var again = document.getElementById('fc-again-btn');
+  var phase, grid, lastFlip, suspect, verdict, delay;
 
-  function cancelTimers() {
-    runToken++;
-    timers.forEach(clearTimeout);
-    timers = [];
+  function coord(cell) {
+    return 'Row ' + (cell.row + 1) + ' · Column ' + (cell.col + 1);
   }
-
-  function later(fn, ms) {
-    if (reduce.matches) { fn(); return; }
-    timers.push(setTimeout(fn, ms));
+  function isCell(cell, r, c) {
+    return cell && cell.row === r && cell.col === c;
   }
-
-  function countDark(n) {
-    var total = 0;
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c < n; c++) {
-        total += state.grid[r][c];
-      }
-    }
-    return total;
+  function focus(target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
   }
-
-  function draw() {
-    var activeFocus = document.activeElement && document.activeElement.getAttribute('data-cell');
-    var n = state.phase === 0 ? 5 : 6;
-    gridEl.style.setProperty('--n', n);
-    gridEl.dataset.phase = String(state.phase);
-    colLabelsEl.style.setProperty('--n', n);
-    sizeEl.textContent = n + ' × ' + n;
-
-    colLabelsEl.innerHTML = Array.from({ length: n }, function (_, i) {
-      return '<span>C' + (i + 1) + '</span>';
-    }).join('');
-
-    var html = '';
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c < n; c++) {
-        var isDark = state.grid[r][c] === 1;
-        var isExtra = r === 5 || c === 5;
-        var isMarked = state.result && (state.result.row === r || state.result.col === c);
-        var isCulprit = state.result && state.result.row === r && state.result.col === c;
-        html +=
-          '<button type="button" data-cell="' + r + '-' + c + '" ' +
-          'aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + (isDark ? ', dark' : ', light') + '" ' +
-          'aria-pressed="' + (isDark ? 'true' : 'false') + '" ' +
-          'class="' + (isExtra ? 'extra ' : '') + (isMarked ? 'marked ' : '') + (isCulprit ? 'culprit' : '') + '" ' +
-          (state.phase >= 2 ? 'disabled' : '') + '>' +
-          (isCulprit ? '◎' : '') + '</button>';
-      }
-    }
-    gridEl.innerHTML = html;
-
-    var badges = ['Step 1 of 3', 'Step 2 of 3', 'Step 2 of 3 · Ready', 'Case closed'];
-    var headings = ['Set the trap', 'Flip one tile', 'Ready to inspect', 'Case closed'];
-    var msgs = [
-      'Make a 5 × 5 pattern. Toggle as many squares as you like.',
-      'Look away! Flip ONE square anywhere on the 6 × 6 board in private.',
-      'One square flipped. Let the detective inspect the board!',
-      state.result ? ('Row ' + (state.result.row + 1) + ' · Column ' + (state.result.col + 1)) : ''
-    ];
-    var btnLabels = ['Expand & continue', 'Waiting for a flip', 'Reveal the square', 'New case'];
-
-    phaseBadgeEl.textContent = badges[state.phase];
-    headingEl.textContent = headings[state.phase];
-    statusEl.textContent = msgs[state.phase];
-    var darkCount = countDark(n);
-    statsEl.textContent = darkCount + (darkCount === 1 ? ' dark square' : ' dark squares') + (n === 6 ? ' · Parity border added' : '');
-    nextBtn.textContent = btnLabels[state.phase];
-    nextBtn.disabled = state.phase === 1;
-    undoBtn.hidden = state.phase !== 2;
-    randomBtn.hidden = state.phase !== 0;
-
-    if (activeFocus) {
-      var el = gridEl.querySelector('[data-cell="' + activeFocus + '"]');
-      if (el && !el.disabled) el.focus({ preventScroll: true });
-    }
-  }
-
-  function resetGame() {
-    cancelTimers();
+  function setup() {
+    clearTimeout(delay);
     secret.lock();
-    state.grid = Logic.createEmptyGrid(6);
-    state.phase = 0;
-    state.flippedCell = null;
-    state.result = null;
+    grid = Logic.createEmptyGrid(6);
+    lastFlip = suspect = verdict = null;
+    phase = 'setup';
     errorEl.hidden = true;
-    errorEl.textContent = '';
-    bannerEl.hidden = true;
     draw();
+  }
+  function draw() {
+    var n = phase === 'setup' ? 5 : 6;
+    var sealed = phase === 'sealed';
+    var investigating = phase === 'guess';
+    var revealing = phase === 'scan' || phase === 'done';
+    var solved = verdict && isCell(suspect, verdict.row, verdict.col);
+    var verdictText = solved ? 'Case solved!' : 'Missed this one';
+    var stage = {
+      setup: ['Player 1 · Witness', 'Set the trap', 'Ask the detective to look away. Make a pattern or try a random one.', 'Expand & continue', 'Tap squares to change their colour.'],
+      flip: ['Player 1 · Witness', 'Hide one flip', 'While your partner looks away, change one square. The board will seal immediately.', 'Waiting for a flip', 'Flip any square, including the outer edge.'],
+      sealed: ['Hand over the case', 'Evidence sealed', 'Pass the device to the detective. Only the detective should open the board.', 'Inspect board', 'Your secret is safe.'],
+      guess: ['Player 2 · Detective', 'Name the square', 'Tap your suspect. You can change your guess until you verify it.', 'Verify my guess', 'Tap a square to mark it without flipping it.'],
+      scan: ['Checking evidence', 'Verifying…', 'Tracing the changed row and column.', '', 'Checking your prediction…'],
+      done: ['Case closed', verdictText, verdict ? 'Flipped square · ' + coord(verdict) : '', '', solved ? 'Your guess matched the flipped square.' : 'Blue ring = your guess. Red target = flipped square.']
+    }[phase];
+    phaseBadgeEl.textContent = stage[0];
+    headingEl.textContent = stage[1];
+    statusEl.textContent = stage[2];
+    nextBtn.textContent = stage[3];
+    note.textContent = stage[4];
+    actions.hidden = revealing;
+    nextBtn.disabled = phase === 'flip' || (investigating && !suspect) || revealing;
+    undoBtn.hidden = !sealed;
+    randomBtn.hidden = n !== 5;
+    statsEl.textContent = suspect ? 'Your pick · ' + coord(suspect) : investigating ? 'No square selected' : '';
+    statsEl.hidden = !statsEl.textContent;
+    sizeEl.textContent = n + ' × ' + n;
+    board.style.setProperty('--n', n);
+    colLabelsEl.style.setProperty('--n', n);
+    gridEl.style.setProperty('--n', n);
+    gridEl.dataset.phase = phase === 'flip' ? '1' : phase;
+    gridEl.setAttribute('aria-hidden',String(sealed));
+    gridEl.setAttribute('aria-label', investigating ? 'Choose the changed square' : 'Evidence board');
+    seal.hidden = !sealed;
+    board.classList.toggle('sealed', sealed);
+    var cols = '', lines = '', tiles = '';
+    for (var r=0; r<n; r++) {
+      cols += '<span>C' + (r+1) + '</span>';
+      lines += '<span>R' + (r+1) + '</span>';
+      for (var c=0; c<n; c++) {
+        var extra = r===5 || c===5;
+        var marked = verdict && (r===verdict.row || c===verdict.col);
+        var hit = phase === 'done' && isCell(verdict,r,c);
+        var chosen = isCell(suspect,r,c) && !hit;
+        var dark = !!grid[r][c];
+        var aria = 'Row '+(r+1)+' column '+(c+1)+(dark?', dark':', light')+
+          (hit?', flipped square':'')+(isCell(suspect,r,c)?', your pick':'');
+        var classes = (extra?'extra ':'')+(chosen?'fc-pick ':'')+(marked?'marked ':'')+
+          (hit?'culprit ':'')+(marked && phase==='scan'?'trace':'');
+        var wait = phase==='flip' ? (r+c-5)*40 : marked ? (r===verdict.row ? c*40 : 270+r*40) : 0;
+        tiles += '<button type="button" data-cell="'+r+'-'+c+'" aria-label="'+aria+'" '+
+          'aria-pressed="'+dark+'" class="'+classes+'" style="--wait:'+Math.max(wait,0)+'ms"'+
+          (sealed || revealing?' disabled':'')+'>'+(hit?'◎':'')+'</button>';
+      }
+    }
+    rows.innerHTML = lines;
+    colLabelsEl.innerHTML = cols;
+    gridEl.innerHTML = tiles;
+    if (n === 5) {
+      statsEl.textContent = gridEl.querySelectorAll('[aria-pressed="true"]').length + ' of 25 dark';
+      statsEl.hidden = false;
+    }
   }
 
   gridEl.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-cell]');
-    if (!btn || btn.disabled || state.phase >= 2) return;
-    var parts = btn.getAttribute('data-cell').split('-').map(Number);
-    var r = parts[0], c = parts[1];
-    errorEl.hidden = true;
-    state.grid[r][c] ^= 1;
-    Shell.sound('tile');
-
-    if (state.phase === 1) {
-      // Lock the expanded 6x6 board after exactly one flip so extra clicks can never corrupt parity.
-      state.flippedCell = { row: r, col: c };
-      state.phase = 2;
-    }
-
-    draw();
-    var target = gridEl.querySelector('[data-cell="' + r + '-' + c + '"]');
-    if (target) target.classList.add('turn-tile');
-  });
-
-  undoBtn.addEventListener('click', function () {
-    if (state.phase !== 2 || !state.flippedCell) return;
-    state.grid[state.flippedCell.row][state.flippedCell.col] ^= 1;
-    state.flippedCell = null;
-    state.phase = 1;
-    errorEl.hidden = true;
-    Shell.sound('tile');
-    draw();
-  });
-
-  randomBtn.addEventListener('click', function () {
-    if (state.phase !== 0) return;
-    state.grid = Logic.createEmptyGrid(6);
-    for (var r = 0; r < 5; r++) {
-      for (var c = 0; c < 5; c++) {
-        state.grid[r][c] = Math.random() < 0.5 ? 1 : 0;
+    var tile = e.target.closest('button[data-cell]');
+    if (!tile || tile.disabled) return;
+    var parts = tile.dataset.cell.split('-').map(Number);
+    var cell = { row:parts[0], col:parts[1] };
+    var fromKeyboard = e.detail === 0;
+    if (phase === 'guess') {
+      suspect = cell;
+    } else if (phase === 'setup' || phase === 'flip') {
+      grid[cell.row][cell.col] ^= 1;
+      if (phase === 'flip') {
+        lastFlip = cell;
+        phase = 'sealed';
       }
+    } else return;
+    Shell.sound('tile');
+    draw();
+    if (phase === 'sealed') {
+      // No last-tile focus, hover marker, or flip animation survives the hand-off.
+      focus(nextBtn);
+      return;
     }
-    errorEl.hidden = true;
+    var fresh = gridEl.querySelector('[data-cell="'+parts.join('-')+'"]');
+    if (fromKeyboard) fresh.focus({preventScroll:true});
+    if (phase === 'setup') fresh.classList.add('turn-tile');
+  });
+  undoBtn.addEventListener('click', function () {
+    if (phase !== 'sealed' || !lastFlip) return;
+    grid[lastFlip.row][lastFlip.col] ^= 1;
+    lastFlip = null;
+    phase = 'flip';
+    Shell.sound('tile');
+    draw();
+    focus(gridEl.firstElementChild);
+  });
+  randomBtn.addEventListener('click', function () {
+    if (phase !== 'setup') return;
+    for (var r=0;r<5;r++) for (var c=0;c<5;c++) grid[r][c] = Math.random()<.5?1:0;
     Shell.sound('shuffle');
     draw();
   });
-
   nextBtn.addEventListener('click', function () {
-    errorEl.hidden = true;
-    if (state.phase === 3) {
-      Shell.sound('switch');
-      resetGame();
-      return;
-    }
-    if (state.phase === 0) {
-      state.grid = Logic.addParityBorder(state.grid);
-      state.phase = 1;
-      Shell.sound('expand');
+    if (phase === 'setup' || phase === 'sealed') {
+      if (phase === 'setup') {
+        grid = Logic.addParityBorder(grid);
+        phase = 'flip';
+        Shell.sound('expand');
+      } else {
+        // Discard even the private undo coordinate before the detective can inspect.
+        lastFlip = null;
+        phase = 'guess';
+        Shell.sound('switch');
+      }
       draw();
-      Array.prototype.forEach.call(gridEl.children, function (b, i) {
-        if (b.classList.contains('extra')) {
-          var r = Math.floor(i / 6), c = i % 6;
-          b.style.setProperty('--wait', ((r + c - 5) * 40) + 'ms');
-        }
-      });
+      focus(gridEl.firstElementChild);
       return;
     }
-
-    var detection = Logic.findFlippedCell(state.grid);
-    if (!detection.found) {
-      Shell.sound('retry');
-      errorEl.textContent = detection.oddRows.length === 0
-        ? 'No square was flipped yet — flip exactly ONE square first.'
-        : 'More than one square was flipped — leave only ONE square flipped to reveal it.';
+    if (phase !== 'guess' || !suspect) return;
+    // Compute the verdict only from the final board, independent of the chosen guess.
+    verdict = Logic.findFlippedCell(grid);
+    if (!verdict.found) {
+      verdict = null;
+      errorEl.textContent = 'The board cannot be verified. Reset to start a new case.';
       errorEl.hidden = false;
       return;
     }
-
-    cancelTimers();
-    var token = runToken;
-    state.result = detection;
-    state.phase = 3;
+    phase = 'scan';
     Shell.sound('trace');
     draw();
-
-    Array.prototype.forEach.call(gridEl.children, function (b, i) {
-      var r = Math.floor(i / 6), c = i % 6;
-      if (r === detection.row || c === detection.col) {
-        var ms = (r === detection.row && c === detection.col) ? 590 : (r === detection.row ? c * 40 : 270 + r * 40);
-        b.style.setProperty('--wait', ms + 'ms');
-        b.classList.add('trace');
-      }
-    });
-
-    var verdict = 'Row ' + (detection.row + 1) + ' · Column ' + (detection.col + 1);
-    statusEl.textContent = 'Checking the rows and columns…';
-    nextBtn.disabled = true;
-
-    later(function () {
-      if (token !== runToken || state.phase !== 3) return;
-      statusEl.textContent = verdict;
-      nextBtn.disabled = false;
-      bannerTitleEl.textContent = 'Caught it! ' + verdict;
-      bannerEl.hidden = false;
+    function finish() {
+      if (phase !== 'scan') return;
+      var win = isCell(suspect,verdict.row,verdict.col);
+      phase = 'done';
+      draw();
+      bannerTitleEl.textContent = (win?'Solved! ':'Flipped square · ')+coord(verdict)+'.';
       secret.unlock();
-      Shell.sound('success', 0.68);
-    }, 660);
+      Shell.sound(win?'success':'retry',.68);
+    }
+    if (reduce.matches) finish();
+    else delay = setTimeout(finish,720);
   });
-
   resetBtn.addEventListener('click', function () {
     Shell.stopSound();
     Shell.sound('tile');
-    resetGame();
+    setup();
   });
-  window.addEventListener('pagehide', cancelTimers);
-
-  resetGame();
+  again.addEventListener('click', function () {
+    resetBtn.click();
+    focus(gridEl.firstElementChild);
+  });
+  window.addEventListener('pagehide', function () { clearTimeout(delay); });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && phase === 'scan') setup();
+  });
+  setup();
 })();

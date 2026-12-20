@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
+  <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -52,14 +53,14 @@
         <button type="button" id="reset">↻ Reset</button>
       </div>
       <h1 tabindex="-1">Beat the Oracle</h1>
-      <p class="hint">Press F or J as randomly as you can. Keep the Oracle strictly below 50% after 100 presses to win.</p>
+      <p class="hint">Keep the Oracle below 50% accuracy. Play at least 100 presses, then finish whenever you like.</p>
 
       <div id="surface">
         <div class="case console">
           <section class="crt" id="mr-crt">
             <div class="eye" id="mr-eye" aria-hidden="true"><i id="mr-pupil"></i></div>
-            <small>07 &nbsp; / &nbsp; PREDICTION</small>
-            <h2>Beat the Oracle</h2>
+            <small id="mr-label">07 &nbsp; / &nbsp; PREDICTION</small>
+            <h2 id="mr-title">Beat the Oracle</h2>
             <p id="mr-status" role="status">Keep the Oracle below 50%.</p>
 
             <div class="meter">
@@ -76,19 +77,41 @@
             </div>
 
             <div class="trail" id="mr-trail" aria-label="Last ten guesses"></div>
+
+            <section id="mr-analysis" aria-labelledby="mr-patterns-heading" hidden>
+              <div class="mr-header">
+                <h3 id="mr-patterns-heading">How I read you</h3>
+                <span id="mr-checkpoint"></span>
+              </div>
+              <p id="mr-summary"></p>
+              <div id="mr-patterns" role="group" aria-label="Your recurring sequences"></div>
+              <div class="mr-review">
+                <button type="button" class="mr-watch" id="mr-replay" aria-controls="mr-example"></button>
+                <div id="mr-example" hidden>
+                  <div id="mr-steps" aria-hidden="true"></div>
+                  <p id="mr-explanation" role="status"></p>
+                </div>
+              </div>
+            </section>
           </section>
 
-          <div class="keys">
+          <div class="keys" id="mr-keys">
             <button type="button" class="key" data-act="F" id="press-f-btn" aria-label="Press F">F</button>
             <button type="button" class="key primary" data-act="J" id="press-j-btn" aria-label="Press J">J</button>
           </div>
-          <p class="game-note" style="text-align:center;">Tip: Tap the buttons or press <strong>F</strong> and <strong>J</strong> on your keyboard.</p>
+          <div id="mr-options">
+            <p class="game-note" id="mr-prompt" role="status">Tap a key or press F or J on your keyboard.</p>
+            <button type="button" class="key primary" id="mr-finish" hidden>Finish &amp; Analyse →</button>
+          </div>
         </div>
       </div>
 
       <div class="secret-inline-banner" id="mr-banner" hidden>
-        <p><strong id="mr-banner-title">100 presses complete!</strong> Discover how a 4-press Markov window exposes human habits.</p>
-        <button type="button" class="key primary" id="mr-open-secret">Learn the secret →</button>
+        <p><strong id="mr-banner-title">Round complete</strong></p>
+        <div class="round-actions">
+          <button type="button" class="key primary" id="mr-again-btn">↻ Challenge again</button>
+          <button type="button" class="key" id="mr-open-secret">Learn the secret →</button>
+        </div>
       </div>
     </section>
   </main>

@@ -102,7 +102,7 @@
     var nextTotal = state.total + 1;
     var nextState = {
       memo: nextMemo,
-      past: state.past + key,
+      past: (state.past + key).slice(-WINDOW_SIZE),
       hits: nextHits,
       total: nextTotal
     };
@@ -114,6 +114,7 @@
       key: key,
       prediction: pred.prediction,
       isTie: pred.isTie,
+      countsBefore: pred.counts,
       hit: hit,
       contextKey: pred.contextKey,
       accuracyPercent: outcome.accuracyPercent,
@@ -122,7 +123,23 @@
     };
   }
 
+  // Limit the report to full four-key contexts with repeated observations.
+  // Rank by the excess count for the more frequent continuation.
+  function patterns(state) {
+    validateState(state);
+    return Object.keys(state.memo).filter(function (key) {
+      var c = state.memo[key];
+      return key.length === WINDOW_SIZE && c.F+c.J >= 3;
+    }).map(function (key) {
+      var c = state.memo[key];
+      return { key:key, F:c.F, J:c.J, total:c.F+c.J, margin:Math.abs(c.F-c.J) };
+    }).sort(function (a,b) {
+      return b.margin-a.margin || b.total-a.total || a.key.localeCompare(b.key);
+    }).slice(0,3);
+  }
+
   var api = {
+    patterns: patterns,
     TARGET_PRESSES: TARGET_PRESSES,
     WINDOW_SIZE: WINDOW_SIZE,
     createState: createState,

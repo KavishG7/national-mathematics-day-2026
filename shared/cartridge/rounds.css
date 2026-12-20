@@ -1,0 +1,117 @@
+/* Keep the next round and optional proof together at the result. */
+.round-actions {display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.round-actions .key {flex:1 1 auto}
+#game .round-actions .key.primary {background:var(--accent);color:var(--ink)}
+#game .round-actions .secret-trigger-btn:not(.is-unlocking) {background:#faf9f2;color:var(--ink)}
+#fc-banner {max-width:1080px;margin-inline:auto}
+#mr-banner {max-width:1120px;margin-inline:auto}
+
+/* 05 • The case file */
+.fc-board {
+  --n:5;
+  --gap:clamp(4px,.7vw,10px);
+  display:grid;grid-template-columns:22px minmax(0,1fr);
+  gap:6px;position:relative;
+}
+#fc-col-labels {grid-column:2;margin:0;font-size:12px}
+#fc-row-labels {display:grid;gap:var(--gap);grid-template-rows:repeat(var(--n),1fr);align-items:center;font:12px var(--digits);color:#5e4b34}
+#fc-grid {grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#fc-grid button {min-width:0;position:relative}
+#fc-grid .fc-pick::after {
+  content:'';position:absolute;inset:12%;border-radius:50%;border:4px solid #2056bb;
+  box-shadow:0 0 0 2px #fffaf0,inset 0 0 0 2px #fffaf0;pointer-events:none;
+}
+#fc-grid button:focus-visible {outline:3px solid #0962ab;outline-offset:1px}
+.fc-board.sealed > :not(#fc-seal) {visibility:hidden}
+#fc-seal {
+  position:absolute;inset:0;display:flex;flex-direction:column;gap:9%;align-items:center;
+  justify-content:center;border:1px solid #8f693a;box-shadow:inset 0 0 0 6px #d6b681,inset 0 0 0 8px #aa8048;
+  border-radius:6px;color:#502e1b;background:repeating-linear-gradient(45deg,#9965330a 0 1px,transparent 1px 4px),#efd19e;
+  font:clamp(11px,1vw,15px) var(--digits);letter-spacing:.07em;text-transform:uppercase;
+}
+#fc-seal strong {transform:rotate(-8deg);color:#922f23;border:4px double;padding:.07em .33em;
+  font:bold clamp(30px,3.8vw,56px) var(--digits);letter-spacing:.07em}
+.fc-note {margin-top:16px;text-align:center;color:#534336;font:13px/1.45 var(--digits)}
+.casefile .folder {gap:16px}
+.casefile .folder .serial {margin:0;font-size:13px}
+.casefile .folder .phase-badge {justify-self:start;margin-top:6px}
+#fc-heading {font-size:clamp(30px,3vw,45px);line-height:1.1;margin:0}
+#fc-status {font-size:clamp(16px,1.42vw,20px);line-height:1.42}
+#fc-stats {padding:11px 14px;border:1px dashed #b09063;background:#f4ead8;border-radius:6px}
+#fc-next-btn {flex:1 1 100%}
+#fc-note,#fc-grid button,#mr-analysis,.console .keys,#fc5-picker button,#hd-input {scroll-margin-block:20px}
+
+/* 07 • Session report on the existing phosphor screen */
+#mr-options {display:grid;justify-items:center;text-align:center;margin-top:20px;gap:12px}
+#mr-options p {margin:0}
+#mr-crt {overflow-wrap:anywhere}
+#mr-crt .trail {min-height:32px}
+#mr-crt.settled h2 {font-size:clamp(38px,4vw,60px);line-height:1.05}
+#mr-crt.settled .meter {margin-block:14px}
+#mr-crt.settled .scoreboard {margin-bottom:0}
+#mr-analysis {
+  --green:#c9fa80;--gold:#ffd28a;
+  margin-top:20px;padding-top:17px;border-top:1px dashed #87ae86;
+  text-align:left;color:#e7f4df;font:clamp(14px,1.15vw,17px)/1.5 DM,Arial,sans-serif;
+}
+.mr-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.mr-header h3 {margin:0;color:var(--green);font:700 clamp(22px,2vw,28px) var(--heading)}
+#mr-checkpoint {font:13px var(--digits);color:#cbddc5}
+#mr-summary {margin:6px 0 12px}
+#mr-patterns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mr-pattern {
+  display:grid;gap:8px;padding:12px 14px;background:#0d211bc9;border:1px solid #638869;
+  border-radius:9px;text-align:left;color:#fff;font:14px var(--digits);min-width:0;
+}
+.mr-pattern[aria-pressed=true] {border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#284e37}
+#mr-analysis button:focus-visible {outline-color:#faf9f2;outline-offset:2px}
+.mr-pattern strong {font:clamp(18px,1.6vw,24px) var(--digits);letter-spacing:.18em;line-height:1}
+.mr-pattern[aria-pressed=true] strong:after {content:'✓';float:right;color:var(--green);font-size:.85em}
+.mr-bar {display:block;overflow:hidden;background:var(--gold);height:7px;border-radius:6px}
+.mr-bar i {display:block;height:100%;background:var(--green)}
+.mr-totals {display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--green)}
+.mr-totals b {font-weight:400}
+.mr-totals b+b {color:var(--gold)}
+.mr-review {margin-top:15px}
+.mr-watch {border:1px solid #9fcf97;padding:9px 16px;color:var(--green);border-radius:7px;
+  font:15px var(--digits);background:#0a1b16;min-height:44px}
+.mr-watch:before {content:'';display:inline-block;margin-right:10px;border-left:9px solid currentColor;border-block:6px solid transparent}
+#mr-patterns.mr-single {grid-template-columns:1fr}
+.mr-watch:hover,.mr-pattern:hover {border-color:#faffce}
+#mr-steps {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:14px 0 8px;font:15px var(--digits)}
+#mr-steps>* {padding:5px 8px;border-radius:4px;background:#284830;color:var(--green)}
+#mr-steps span {background:#d1edc1;color:#132518}
+#mr-steps span.mr-miss {background:#ffa38a}
+#mr-steps span.mr-hit {background:var(--green)}
+@media (prefers-reduced-motion:no-preference) {
+  #mr-steps>* {animation:appear .22s var(--pulse,0ms) both}
+  #fc-seal strong {animation:fc-stamp .24s ease-out}
+  @keyframes fc-stamp {from {transform:rotate(-13deg) scale(1.25);opacity:0}}
+}
+@media(max-width:760px) {
+  .casefile .folder {gap:11px;padding:20px 16px}
+  .casefile .folder .serial:after {font-size:10px}
+  .casefile .sheet {padding-inline:12px;padding-bottom:18px}
+  .casefile .sheet .serial {font-size:13px;margin:0 0 10px 6px}
+  .fc-board {grid-template-columns:16px minmax(0,1fr);gap:4px}
+  #fc-col-labels,#fc-row-labels {font-size:10px}
+  #fc-grid .fc-pick::after {border-width:3px}
+  #fc-next-btn,#fc-undo-btn,#fc-random-btn {font-size:15px}
+  #game .secret-inline-banner {padding:15px}
+  .round-actions {width:100%}
+  #mr-crt.settled .scoreboard {display:none}
+  #mr-crt.settled .meter b {font-size:1.3em}
+  #mr-count {font-size:13px}
+  #mr-analysis {margin-top:13px;padding-top:12px}
+  #mr-patterns {grid-template-columns:1fr;gap:7px}
+  .mr-pattern {grid-template-columns:36% minmax(0,1fr);gap:5px 10px;padding:9px 12px}
+  .mr-pattern strong {grid-row:1/3;align-self:center;font-size:15px;letter-spacing:.08em}
+  .mr-totals {font-size:11px}
+  .mr-watch {width:100%}
+  #mr-steps {font-size:13px}
+  #mr-crt .trail {gap:4px;min-height:52px}
+  #mr-crt .trail span {padding:2px 5px}
+}
+@media(max-width:520px) {
+  .round-actions {display:grid;grid-template-columns:1fr}
+}
