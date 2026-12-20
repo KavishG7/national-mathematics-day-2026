@@ -128,3 +128,49 @@
   });
   window.addEventListener('pagehide', cancelTimers);
 })();
+
+// Digit Houdini marquee. The inner content determines the rail size, never the lamps.
+(function () {
+  'use strict';
+  var theatre = document.querySelector('#surface .theatre');
+  if (!theatre || theatre.querySelector('.hd-lights')) return;
+  var rail = document.createElement('span');
+  rail.className = 'hd-lights';
+  rail.setAttribute('aria-hidden', 'true');
+  theatre.appendChild(rail);
+
+  var cols = 0, rows = 0;
+  function fit() {
+    var pitch = parseFloat(getComputedStyle(theatre).getPropertyValue('--pitch'));
+    if (!pitch || !rail.clientWidth || !rail.clientHeight) return;
+    var across = Math.max(1, Math.round(rail.clientWidth / pitch));
+    var down = Math.max(1, Math.round(rail.clientHeight / pitch));
+    if (across === cols && down === rows) return;
+    cols = across;
+    rows = down;
+    var fragment = document.createDocumentFragment();
+    var count = 2 * (cols + rows), index = 0;
+    function lamp(x, y) {
+      var el = document.createElement('i');
+      el.className = 'hd-lamp';
+      el.style.left = (100 * x / cols) + '%';
+      el.style.top = (100 * y / rows) + '%';
+      el.style.setProperty('--chase', Math.round(820 * index++ / count) + 'ms');
+      fragment.appendChild(el);
+    }
+    // Walk clockwise. Each side owns only its starting corner.
+    for (var k = 0; k < cols; k++) lamp(k, 0);
+    for (k = 0; k < rows; k++) lamp(cols, k);
+    for (k = cols; k > 0; k--) lamp(k, rows);
+    for (k = rows; k > 0; k--) lamp(0, k);
+    rail.replaceChildren(fragment);
+  }
+  fit();
+  if (window.ResizeObserver) {
+    new ResizeObserver(fit).observe(rail);
+  } else {
+    window.addEventListener('resize', fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+    new MutationObserver(fit).observe(theatre.firstElementChild, {childList:true, subtree:true, attributes:true});
+  }
+})();

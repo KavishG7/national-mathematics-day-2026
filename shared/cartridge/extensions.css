@@ -967,3 +967,79 @@
   flex: 1 1 140px;
   min-height: 44px;
 }
+
+/* Digit Houdini. A single rail with a lamp centred at each corner. */
+#surface .theatre {
+  --rail: clamp(23px, 2.55vw, 31px);
+  --socket: clamp(14px, 1.4vw, 18px);
+  --pitch: 36px;
+  --rim: 4px;
+  position: relative;
+  isolation: isolate;
+  padding: var(--rail);
+  border: var(--rim) solid #772516;
+  border-radius: calc(.93 * var(--rail));
+  background:
+    linear-gradient(105deg, transparent 5%, #ffeba83d 23%, transparent 38% 64%, #ffefa124 76%, transparent 92%),
+    linear-gradient(#efb355, #c5792c 8%, #cf8436 50%, #c1782c 93%, #e9a54a);
+  box-shadow: inset 0 0 0 2px #ffdf8d, inset 0 0 0 3px #9b5122,
+    inset 0 0 10px 3px #7e300c99, 0 4px 0 #551e19, 0 14px 24px #20100233;
+}
+#surface .theatre > div {
+  border-radius: calc(.36 * var(--rail));
+  box-shadow: 0 0 0 2px #823819, 0 0 0 3px #ffd17e,
+    0 0 8px 3px #78250888, inset 0 0 13px #2a061866;
+}
+.hd-lights {
+  position: absolute;
+  inset: calc(var(--rail) / 2);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.hd-lamp {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--socket);
+  height: var(--socket);
+  border-radius: 50%;
+  background: linear-gradient(150deg,#713410,#99501e 40%,#ffda73 78%,#fff2af);
+  box-shadow: 0 1px 1px #6f2e0ec4, 0 -1px 1px #ffe292;
+}
+.hd-lamp::before, .hd-lamp::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.hd-lamp::before {
+  inset: 12%;
+  background: radial-gradient(circle at 34% 25%, white 0 13%, #fffde5 21%, #ffed9e 55%, #ffbd43 81%, #c37416);
+  box-shadow: 0 0 0 1px #854009, 0 0 5px 1px #fff18e, 0 0 11px 2px #ffb32d;
+}
+.hd-lamp::after {
+  inset: -52%;
+  opacity: .28;
+  background: radial-gradient(closest-side, #fffce2 14%, #ffe86cb0 42%, #ffbd3100 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theatre:has(#hd-output.magic-result) .hd-lamp::after {
+    animation: hd-marquee-glow 520ms ease-in-out var(--chase) 1;
+  }
+  @keyframes hd-marquee-glow { 50% { opacity: .97; transform: scale(1.25); } }
+}
+@media (max-width: 760px) {
+  #surface .theatre {
+    --rail: 21px;
+    --socket: 13px;
+    --pitch: 27px;
+    --rim: 3px;
+  }
+  #surface .theatre > div { padding: 24px 11%; }
+  #surface .theatre input { font-size: 16px; }
+  #surface .theatre .try-example-btn { max-width: 100%; white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 365px) {
+  #surface .theatre { --rail: 19px; --socket: 12px; --pitch: 25px; }
+  #surface .theatre > div { padding: 20px 10%; }
+  #surface .theatre h2 { font-size: 26px; }
+}

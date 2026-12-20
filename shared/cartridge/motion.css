@@ -112,3 +112,24 @@ dialog:has(.proof){width:min(94%,630px)}
  dialog:has(.proof) h2{font-size:24px;line-height:1.14;min-height:34px;padding-right:45px;margin:2px 0 22px}
  dialog:has(.proof) .close{top:11px;right:12px}
 }
+
+/* QED cartridge entry. Keep the shutter continuous through the document change. */
+html.qed-arriving { background: #15181b; }
+html.qed-arriving body { visibility: hidden; opacity: 0; pointer-events: none; }
+html.qed-arriving::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(#24292b 0 4%,#191d20 6%,#15181b 93%,#0b0d0f 100%) top / 100% calc(100% / 24);
+}
+html.qed-arriving::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 53px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,#ff672f 0 15px,transparent 15px 19px);
+  animation: qed-entry-wait 850ms 350ms ease-in-out alternate infinite both;
+}
+@keyframes qed-entry-wait { from { opacity: 0; } to { opacity: .95; } }

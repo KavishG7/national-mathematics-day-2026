@@ -5,6 +5,38 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#e5e6e2">
   <title>Last Stone Standing · Q.E.D Crew · National Mathematics Day 2026</title>
+  <!-- Keep the closed shutters over the game until the existing intro takes over. -->
+  <script data-qed-entry="03">
+    (function () {
+      var id = document.currentScript.getAttribute('data-qed-entry');
+      var key = 'qed.motion.in';
+      var root = document.documentElement;
+      try {
+        if (sessionStorage.getItem(key) !== id) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          sessionStorage.removeItem(key);
+          return;
+        }
+      } catch (ignored) { return; }
+
+      root.classList.add('qed-arriving');
+      function release() {
+        clearTimeout(timeout);
+        window.removeEventListener('DOMContentLoaded', release);
+        window.removeEventListener('pagehide', release);
+        root.classList.remove('qed-arriving');
+        // If a script failed or stalled, cancel its late intro as well.
+        try {
+          if (sessionStorage.getItem(key) === id) sessionStorage.removeItem(key);
+        } catch (ignored) {}
+      }
+      // The shell mounts the intro on document. This window handler runs
+      // afterwards in the same DOMContentLoaded dispatch, before the next paint.
+      var timeout = setTimeout(release, 8000);
+      window.addEventListener('DOMContentLoaded', release, { once: true });
+      window.addEventListener('pagehide', release, { once: true });
+    })();
+  </script>
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
