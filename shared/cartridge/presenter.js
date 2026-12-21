@@ -3,8 +3,8 @@
   'use strict';
   const EXHIBITION_MODE = true;
   const MINUTES = 10;
-  const salt = '913e996c56a7c6c9f802ee4627fc5925';
-  const check = '2aafb2a87d6651fc537305e99f450e5574919f204f1530932beb6cf9c8c95d39';
+  const salt = '61277ac22d46753470c4fd6556377751';
+  const check = '88d585c0580225bde72310a704aec57300658fc2400f7d2bdcf84c3abb16884b';
   const key = 'qed.fair.2026.' + salt + '.until';
   const lifetime = MINUTES * 60000;
   const root = document.documentElement;
