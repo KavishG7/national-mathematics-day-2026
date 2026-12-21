@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
   <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
+  <link rel="stylesheet" href="../../shared/cartridge/presenter.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -89,7 +90,7 @@
       </div>
 
       <div class="secret-inline-banner" id="fc-banner" hidden>
-        <p><strong id="fc-banner-title">Case closed!</strong> Switch roles or open the case notes.</p>
+        <p><strong id="fc-banner-title">Case closed!</strong><span class="qed-detail"> Switch roles or open the case notes.</span></p>
         <div class="round-actions">
           <button type="button" class="key primary" id="fc-again-btn">↻ New case</button>
           <button type="button" class="key" id="fc-open-secret">Learn the secret →</button>
@@ -100,6 +101,7 @@
 
   <div id="qed-dialog-host"></div>
 
+  <script src="../../shared/cartridge/presenter.js"></script>
   <script src="../../shared/cartridge/catalog.js"></script>
   <script src="../../shared/js/qrcode.js"></script>
   <script src="../../shared/js/qr-render.js"></script>

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="shared/cartridge/motion.css">
   <link rel="stylesheet" href="shared/cartridge/extensions.css">
+  <link rel="stylesheet" href="shared/cartridge/presenter.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -29,6 +30,7 @@
 
   <div id="qed-dialog-host"></div>
 
+  <script src="shared/cartridge/presenter.js"></script>
   <script src="shared/cartridge/catalog.js"></script>
   <script src="shared/js/games-catalog.js?v=4"></script>
   <script src="shared/js/qrcode.js"></script>
@@ -64,7 +66,7 @@
           '<article class="case qr-dir-card">' +
             '<div class="qr-dir-top">' +
               '<b>#' + g.number + '</b>' +
-              '<span>' + qrHelper.escapeHtml(g.topic) + '</span>' +
+              '<span>' + qrHelper.escapeHtml((window.QED_CATALOG || []).find(item => item.slug === g.slug)?.topic || 'Maths') + '</span>' +
             '</div>' +
             '<h2>' + qrHelper.escapeHtml(g.title) + '</h2>' +
             '<div class="qr-dir-svg">' + qrHelper.buildQrSvgString(url) + '</div>' +

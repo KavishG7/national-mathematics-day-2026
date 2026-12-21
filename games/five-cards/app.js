@@ -19,8 +19,7 @@
   var RULE_HTML =
     '<p><strong>Fitch Cheney’s Five-Card Trick:</strong> Five cards across four suits guarantee at least two cards share a suit (the <strong>Pigeonhole Principle</strong>).</p>' +
     '<p>On a 13-rank circle (Ace follows King), one clockwise direction between those two cards is always <strong>1 to 6 steps</strong>. Show the start card 1st and hide the card 1–6 ranks ahead.</p>' +
-    '<p>Sort the remaining 3 cards from low to high (breaking ties in <code>♣ &lt; ♦ &lt; ♥ &lt; ♠</code> order) as <strong>L, M, H</strong>. Their 6 permutations encode the step offset: <code>LMH=+1, LHM=+2, MLH=+3, MHL=+4, HLM=+5, HML=+6</code>.</p>' +
-    '<p><strong>Real-World Connection:</strong> Choosing which symbol to drop and encoding data in the order of the rest is a classic example of information theory and channel coding.</p>';
+    '<p>Sort the remaining 3 cards from low to high (breaking ties in <code>♣ &lt; ♦ &lt; ♥ &lt; ♠</code> order) as <strong>L, M, H</strong>. Their 6 permutations encode the step offset: <code>LMH=+1, LHM=+2, MLH=+3, MHL=+4, HLM=+5, HML=+6</code>.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '06',
@@ -210,7 +209,12 @@
       statusEl.hidden = false;
       bannerTitleEl.textContent = 'Hidden card: ' + hiddenInfo.label;
       bannerEl.hidden = false;
-      secret.unlock();
+      secret.unlock({
+        shown:encoding.shown.map(function(id){return Logic.cardInfo(id).label;}),
+        sorted:encoding.restSorted.map(function(id){return Logic.cardInfo(id).label;}),
+        hidden:hiddenInfo.label, code:encoding.permutationCode, offset:encoding.offset,
+        ranks:Logic.RANKS.slice(), start:Logic.cardInfo(encoding.anchor).rankIndex
+      });
       Shell.sound(isWrong ? 'retry' : 'success', 0.65);
     }, 220);
   }

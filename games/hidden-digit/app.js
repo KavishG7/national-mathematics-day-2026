@@ -19,8 +19,7 @@
   var RULE_HTML =
     '<p><strong>Casting Out Nines:</strong> Because <code>10 ≡ 1 (mod 9)</code>, every number leaves the same remainder when divided by 9 as the sum of its digits.</p>' +
     '<p>Rearranging a number keeps its digit sum unchanged, so the original and shuffled numbers share the same remainder mod 9. Their difference is always a <strong>multiple of 9</strong>.</p>' +
-    '<p><strong>Example:</strong> <code>9630 − 6039 = 3591</code>. Entering <code>351</code> gives <code>3 + 5 + 1 = 9</code>. Since zero cannot be hidden (0 and 9 have the same remainder mod 9), the hidden digit must be <strong>9</strong>.</p>' +
-    '<p><strong>Real-World Connection:</strong> Mod-9/10/11 check digits protect ISBN book numbers, IBAN bank codes, Aadhaar numbers, and credit card Luhn checks against typos and digit swaps.</p>';
+    '<p><strong>Example:</strong> <code>9630 − 6039 = 3591</code>. Entering <code>351</code> gives <code>3 + 5 + 1 = 9</code>. Since zero cannot be hidden (0 and 9 have the same remainder mod 9), the hidden digit must be <strong>9</strong>.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '04',
@@ -100,7 +99,7 @@
       statusEl.textContent = 'You circled ' + res.hiddenDigit + '!';
       bannerTitleEl.textContent = 'You circled ' + res.hiddenDigit + '!';
       bannerEl.hidden = false;
-      secret.unlock();
+      secret.unlock(res);
       Shell.sound('flip', 0.68);
     }, 460);
   }

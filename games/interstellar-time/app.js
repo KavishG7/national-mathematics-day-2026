@@ -26,8 +26,7 @@
   var RULE_HTML =
     '<p><strong>Time Conversion Ratio:</strong> In this fictional model inspired by <em>Interstellar</em>, <code>1 hour (60 min)</code> on Miller’s planet equals <code>7 years</code> on Earth — a factor of roughly <strong>61,320×</strong>.</p>' +
     '<p><strong>Formula:</strong> For <code>m</code> minutes on the planet, Earth experiences <code>(m / 60) × 7</code> years. For example, <code>30 minutes</code> yields <code>3.5 Earth years</code>, so a friend starting at age <code>19</code> reaches <code>22.5</code>.</p>' +
-    '<p><strong>General Relativity:</strong> Actual gravitational time dilation depends on the physical situation — clocks deeper in a strong gravitational well run slower by <code>√(1 − r_s / r)</code> relative to distant observers. Physicist Kip Thorne noted Gargantua had to be a 100-million-solar-mass black hole spinning near the theoretical limit.</p>' +
-    '<p><strong>Real-World Connection:</strong> Even in Earth’s weaker gravity, <strong>GPS satellites</strong> experience ~38 microseconds/day of relativistic time shift; without correcting for it, navigation would drift by kilometres every day!</p>';
+    '<p><strong>General Relativity:</strong> The game uses a ratio supplied by the film. For a stationary clock outside a spherical, non-rotating black hole, the clock rate relative to a very distant clock is <code>√(1 − r_s / r)</code>, where r_s is the Schwarzschild radius. The film’s rapidly spinning Gargantua and an orbiting planet need a different model.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '02',
@@ -116,7 +115,7 @@
         cardsEl.hidden = false;
         summaryEl.textContent = 'You age ' + fmt(mins) + ' min. Your friend on Earth is now ' + fmt(res.friendEarthAge) + ' years old.';
         Shell.sound('step', 0.65);
-        secret.unlock();
+        secret.unlock(res);
         bannerEl.hidden = false;
       }
     }

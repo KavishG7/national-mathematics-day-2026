@@ -128,7 +128,7 @@
     'National Mathematics Day',
     '<p><b>22 December 2026 · Q.E.D Crew</b></p>' +
     '<p>Celebrate Srinivasa Ramanujan’s birth anniversary (22 December 1887) with nine interactive games about numbers, logic, patterns and chance.</p>' +
-    '<p>Swipe a cartridge or use the arrow keys. Select a number and press <b>Insert &amp; play</b>. Finish a challenge to unlock its animated mathematical secret.</p>' +
+    '<p>Swipe a cartridge or use the arrow keys. Select a number and press <b>Insert &amp; play</b>. Complete a challenge to see your result and try again.</p>' +
     '<div class="secret-actions"><a class="key primary" href="shared/national-mathematics-day.html">About Ramanujan &amp; 1729 →</a></div>'
   );
 
@@ -171,9 +171,9 @@
     const box = $('#search');
     const render = () => {
       const q = box.value.trim().toLowerCase();
-      const filtered = games.filter(g => (g.title + ' ' + g.topic + ' ' + g.fullTopic + ' ' + g.id + ' ' + g.slug).toLowerCase().includes(q));
+      const filtered = games.filter(g => (g.title + ' ' + g.topic + ' ' + (window.QEDPresenter?.exhibition === false ? g.fullTopic : '') + ' ' + g.id + ' ' + g.slug).toLowerCase().includes(q));
       $('#results').innerHTML = filtered.map(g =>
-        `<a data-game="${g.id}" href="${url(g)}"><img src="${g.cover}" alt=""><span>${g.id} · ${esc(g.title)}<small>${esc(g.fullTopic || g.topic)}</small></span></a>`
+        `<a data-game="${g.id}" href="${url(g)}"><img src="${g.cover}" alt=""><span>${g.id} · ${esc(g.title)}<small>${esc((window.QEDPresenter?.exhibition === false ? g.fullTopic : '') || g.topic)}</small></span></a>`
       ).join('') || '<p>No matching games.</p>';
     };
     box.oninput = render;

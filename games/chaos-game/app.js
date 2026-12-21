@@ -20,9 +20,8 @@
 
   var RULE_HTML =
     '<p><strong>Iterated Function System (IFS):</strong> Each dot jumps halfway toward a randomly chosen corner via <code>Pₙ₊₁ = (Pₙ + V) / 2</code>.</p>' +
-    '<p>The three maps shrink the entire triangle into three half-sized sub-triangles occupying the top, bottom-left, and bottom-right — leaving the central upside-down hole completely unreachable.</p>' +
-    '<p>Repeating at every scale builds the <strong>Sierpiński triangle</strong>, a self-similar fractal of dimension <code>log 3 / log 2 ≈ 1.585</code>.</p>' +
-    '<p><strong>Real-World Connection:</strong> IFS powers fractal image compression, procedural landscapes in graphics, and compact broadband Sierpiński fractal antennas inside mobile phones.</p>';
+    '<p>A starting point outside the triangle can leave a few stray dots. Each step halves the effect of that initial offset. The three maps shrink the triangle into three half-sized sub-triangles occupying the top, bottom-left, and bottom-right — leaving the central upside-down gap in the limiting pattern.</p>' +
+    '<p>Repeating at every scale builds the <strong>Sierpiński triangle</strong>, a self-similar fractal. Three copies scaled by ½ give <code>3 × (½)ᴰ = 1</code>. Taking logarithms gives dimension <code>log 3 / log 2 ≈ 1.585</code>.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '09',
@@ -33,6 +32,7 @@
   });
 
   var point = { x: 160, y: 200 };
+  var jumps = [];
   var totalDots = 0;
   var queued = 0;
   var running = false;
@@ -65,14 +65,14 @@
     clearBtn.disabled = totalDots === 0 && queued === 0;
     countEl.textContent = totalDots.toLocaleString('en-US');
     if (totalDots >= UNLOCK_DOTS) {
-      gateNoteEl.textContent = 'Secret unlocked! Add more dots to sharpen the fractal.';
+      gateNoteEl.textContent = 'Challenge complete! Add more dots to sharpen the fractal.';
       if (!secret.isUnlocked()) {
         bannerEl.hidden = false;
-        secret.unlock();
+        secret.unlock(function(){return {jumps:jumps.slice(), dots:totalDots, corners:Logic.VERTICES};});
       }
     } else {
       var remaining = UNLOCK_DOTS - totalDots;
-      gateNoteEl.textContent = remaining.toLocaleString('en-US') + ' more dots to unlock the secret.';
+      gateNoteEl.textContent = remaining.toLocaleString('en-US') + ' more dots to finish the challenge.';
     }
   }
 
@@ -88,7 +88,9 @@
     var count = reduce.matches ? queued : Math.min(queued, Math.max(8, Math.ceil(queued / 11)));
     for (var i = 0; i < count; i++) {
       var vIdx = Math.floor(Math.random() * 3);
+      var from = point;
       point = Logic.stepPoint(point, vIdx);
+      if (jumps.length < 3) jumps.push({from:from, to:point, corner:vIdx});
       ctx.fillStyle = COLORS[vIdx];
       ctx.fillRect(point.x - 1, point.y - 1, 2, 2);
     }
@@ -121,6 +123,7 @@
     stopLoop();
     secret.lock();
     point = { x: 160, y: 200 };
+    jumps = [];
     totalDots = 0;
     bannerEl.hidden = true;
     drawVertices();

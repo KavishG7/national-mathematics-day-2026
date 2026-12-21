@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
   <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
+  <link rel="stylesheet" href="../../shared/cartridge/presenter.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -78,6 +79,7 @@
 
             <div class="trail" id="mr-trail" aria-label="Last ten guesses"></div>
 
+            <button type="button" class="mr-watch" aria-expanded="false" aria-controls="mr-analysis" id="mr-analyse" hidden>Analyse my pattern</button>
             <section id="mr-analysis" aria-labelledby="mr-patterns-heading" hidden>
               <div class="mr-header">
                 <h3 id="mr-patterns-heading">How I read you</h3>
@@ -101,7 +103,7 @@
           </div>
           <div id="mr-options">
             <p class="game-note" id="mr-prompt" role="status">Tap a key or press F or J on your keyboard.</p>
-            <button type="button" class="key primary" id="mr-finish" hidden>Finish &amp; Analyse →</button>
+            <button type="button" class="key primary" id="mr-finish" hidden>Finish game →</button>
           </div>
         </div>
       </div>
@@ -118,6 +120,7 @@
 
   <div id="qed-dialog-host"></div>
 
+  <script src="../../shared/cartridge/presenter.js"></script>
   <script src="../../shared/cartridge/catalog.js"></script>
   <script src="../../shared/js/qrcode.js"></script>
   <script src="../../shared/js/qr-render.js"></script>

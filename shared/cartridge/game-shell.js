@@ -85,6 +85,7 @@
     function openDialog(title, html, onClose) {
       closeProof();
       activeOnClose = typeof onClose === 'function' ? onClose : null;
+      delete panel.dataset.qedProof;
       panelTitle.textContent = title;
       panelBody.innerHTML = html;
       if (!panel.open) {
@@ -102,6 +103,10 @@
       panel.addEventListener('close', function () {
         if (panel.open) return;
         closeProof();
+        if (panel.dataset.qedProof) {
+          delete panel.dataset.qedProof;
+          panelTitle.replaceChildren();
+        }
         panelBody.replaceChildren();
         if (activeOnClose) {
           var fn = activeOnClose;
@@ -133,7 +138,7 @@
         function render() {
           var q = box.value.trim().toLowerCase();
           var matches = games.filter(function (g) {
-            return (g.title + ' ' + g.topic + ' ' + g.fullTopic + ' ' + g.id + ' ' + g.slug).toLowerCase().indexOf(q) !== -1;
+            return (g.title + ' ' + g.topic + ' ' + (window.QEDPresenter?.exhibition === false ? g.fullTopic : '') + ' ' + g.id + ' ' + g.slug).toLowerCase().indexOf(q) !== -1;
           });
           results.innerHTML = matches.map(function (g) {
             var href = resolveRoot(root, g.route);
@@ -141,7 +146,7 @@
             return (
               '<a data-game-id="' + g.id + '" href="' + href + '">' +
                 '<img src="' + cover + '" alt="">' +
-                '<span>' + esc(g.id + ' · ' + g.title) + '<small>' + esc(g.fullTopic || g.topic) + '</small></span>' +
+                '<span>' + esc(g.id + ' · ' + g.title) + '<small>' + esc((window.QEDPresenter?.exhibition === false ? g.fullTopic : '') || g.topic) + '</small></span>' +
               '</a>'
             );
           }).join('') || '<p>No matching games.</p>';
@@ -232,19 +237,35 @@
       });
     }
 
-    function openProof(title, trustedRuleHtml, id, extraHtml, onClose) {
+    function permitted() {
+      return !!(global.QEDPresenter && global.QEDPresenter.allowed());
+    }
+
+    function openProof(title, trustedRuleHtml, id, extraHtml, onClose, round) {
       var idx = Number(id || gameId || 1) - 1;
       var reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      openDialog(title, trustedRuleHtml, onClose);
+      // No transient insertion of the protected rule into a public dialog.
+      openDialog(title, '', onClose);
+      panel.scrollTop = 0;
+      panel.dataset.qedProof = 'yes';
+      if (permitted() && global.QEDPresenter.exhibition) {
+        var relock = document.createElement('button');
+        relock.type = 'button';
+        relock.id = 'qed-proof-lock';
+        relock.textContent = 'Lock now';
+        relock.onclick = global.QEDPresenter.lock;
+        panelTitle.appendChild(relock);
+      }
       if (global.QEDProof) {
-        stopProof = global.QEDProof(panelBody, idx, reduce);
+        stopProof = global.QEDProof(panelBody, idx, reduce, trustedRuleHtml, round);
       }
       if (extraHtml) {
         panelBody.insertAdjacentHTML('beforeend', extraHtml);
       }
     }
 
-    // Single bottom "Learn the Secret →" controller.
+    // Completing a game and having presenter access are separate conditions.
+    // Completion enables the public lesson. Only the optional reveal checks presenter access.
     // Eligibility (secret.unlock()) is silent and reveals only the static banner/button.
     // Activation (button click/Enter/Space) plays ONE 'unlock' cue, briefly animates
     // the padlock, and opens the 3-step proof dialog directly (no confirmation prompt).
@@ -263,6 +284,20 @@
         triggerBtn.classList.add('secret-trigger-btn');
         triggerBtn.insertAdjacentHTML('afterbegin', PADLOCK_SVG);
       }
+
+      var round = null;
+      function reflectAccess() {
+        if (triggerBtn) triggerBtn.disabled = !unlocked;
+        if (opening && !permitted()) clearPending();
+        // Dismiss an existing privileged view on expiry. Never erase a finished round.
+        if (panel && panel.open && panel.dataset.qedProof && panel.querySelector('#qed-proof-lock') && !permitted()) {
+          closeProof();
+          panelBody.replaceChildren();
+          closeDialog();
+        }
+      }
+      global.addEventListener('qed:access', reflectAccess);
+      reflectAccess();
 
       function clearPending() {
         runToken++;
@@ -288,7 +323,7 @@
           if (unlocked && triggerBtn && !triggerBtn.disabled && triggerBtn.offsetParent !== null) {
             triggerBtn.focus({ preventScroll: true });
           }
-        });
+        }, typeof round === 'function' ? round() : round);
         var resetBtn = document.getElementById('hideSecretResetBtn');
         if (resetBtn) {
           resetBtn.onclick = function () {
@@ -332,17 +367,20 @@
         }, 290);
       }
 
-      function unlock() {
+      function unlock(completedRound) {
+        round = completedRound;
         if (unlocked) return;
         unlocked = true;
         if (bannerEl) bannerEl.hidden = false;
-        if (triggerBtn) triggerBtn.disabled = false;
+        reflectAccess();
         if (typeof cfg.onUnlock === 'function') cfg.onUnlock();
       }
 
       function lock() {
         clearPending();
         unlocked = false;
+        round = null;
+        if (triggerBtn) triggerBtn.disabled = true;
         if (bannerEl) bannerEl.hidden = true;
         if (panel && panel.open && panelBody.querySelector('.proof')) {
           closeDialog();

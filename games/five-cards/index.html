@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
   <link rel="stylesheet" href="../../shared/cartridge/rounds.css">
+  <link rel="stylesheet" href="../../shared/cartridge/presenter.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -71,7 +72,7 @@
       </div>
 
       <div class="secret-inline-banner" id="fc5-banner" hidden>
-        <p><strong id="fc5-banner-title">Card revealed!</strong> Discover Fitch Cheney’s pigeonhole &amp; permutation code.</p>
+        <p><strong id="fc5-banner-title">Card revealed!</strong><span class="qed-detail"> See how an order can carry a message.</span></p>
         <div class="round-actions">
           <button type="button" class="key primary" id="fc5-again-btn">↻ Deal again</button>
           <button type="button" class="key" id="fc5-open-secret">Learn the secret →</button>
@@ -82,6 +83,7 @@
 
   <div id="qed-dialog-host"></div>
 
+  <script src="../../shared/cartridge/presenter.js"></script>
   <script src="../../shared/cartridge/catalog.js"></script>
   <script src="../../shared/js/qrcode.js"></script>
   <script src="../../shared/js/qr-render.js"></script>

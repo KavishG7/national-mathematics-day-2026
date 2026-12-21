@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="../../shared/cartridge/cartridge.css">
   <link rel="stylesheet" href="../../shared/cartridge/motion.css">
   <link rel="stylesheet" href="../../shared/cartridge/extensions.css">
+  <link rel="stylesheet" href="../../shared/cartridge/presenter.css">
 </head>
 <body>
   <div id="qed-header-host"></div>
@@ -52,7 +53,7 @@
         <button type="button" id="reset">↻ Reset</button>
       </div>
       <h1 tabindex="-1">Chaosmos</h1>
-      <p class="hint">Pick a random corner and jump halfway toward it, over and over. Add 6,000 dots to watch the fractal lock in and unlock the secret.</p>
+      <p class="hint">Pick a random corner and jump halfway toward it, over and over. Add 6,000 dots to see the fractal take shape.</p>
 
       <div id="surface">
         <div class="case plot" id="cg-plot">
@@ -69,13 +70,13 @@
             <button type="button" class="key" id="cg-100-btn">+ 100 dots</button>
             <button type="button" class="key primary" id="cg-3000-btn">+ 3,000 dots</button>
             <button type="button" class="key" id="cg-clear-btn" disabled>↻ Clear canvas</button>
-            <div class="game-note" id="cg-gate-note" style="text-align:center;">Add 6,000 dots to unlock the secret automatically.</div>
+            <div class="game-note" id="cg-gate-note" style="text-align:center;">Add 6,000 dots to complete the challenge.</div>
           </div>
         </div>
       </div>
 
       <div class="secret-inline-banner" id="cg-banner" hidden>
-        <p><strong>Sierpiński triangle revealed!</strong> Discover why random halfway jumps create fractal order.</p>
+        <p><strong>Sierpiński triangle revealed!</strong><span class="qed-detail"> Discover why random halfway jumps create fractal order.</span></p>
         <button type="button" class="key primary" id="cg-open-secret">Learn the secret →</button>
       </div>
     </section>
@@ -83,6 +84,7 @@
 
   <div id="qed-dialog-host"></div>
 
+  <script src="../../shared/cartridge/presenter.js"></script>
   <script src="../../shared/cartridge/catalog.js"></script>
   <script src="../../shared/js/qrcode.js"></script>
   <script src="../../shared/js/qr-render.js"></script>

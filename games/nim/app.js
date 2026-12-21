@@ -19,8 +19,8 @@
   var RULE_HTML =
     '<p><strong>Binary Nim-Sum (XOR):</strong> Write each row count in binary: <code>3 = 011₂</code>, <code>5 = 101₂</code>, <code>7 = 111₂</code>. Combining them with bitwise XOR gives <code>001 ≠ 0</code> because the 1s column is odd.</p>' +
     '<p><strong>Winning Strategy:</strong> Moving first, take <strong>exactly 1 stone</strong> from any row to leave every binary column even (<code>XOR = 000</code>). From zero XOR, any move your opponent makes breaks at least one column, letting you restore zero XOR until you take the last stone.</p>' +
-    '<p><strong>Moving second:</strong> The laptop takes 1 stone on its opening move and can force a win against every reply.</p>' +
-    '<p><strong>Real-World Connection:</strong> Nim underpins combinatorial game theory (the Sprague–Grundy theorem). The exact same XOR parity check is used in RAID disk recovery and network error detection.</p>';
+    '<p><strong>Why it works.</strong> If the total XOR X is nonzero, choose a pile p with the highest set bit of X. Replacing p by <code>p XOR X</code> makes it smaller and cancels X. From zero, changing one pile must disturb at least one bit. The game is finite, and the empty board has XOR zero.</p>' +
+    '<p><strong>Moving second:</strong> The laptop takes 1 stone on its opening move and can force a win against every reply.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '03',
@@ -30,6 +30,7 @@
     onReset: function () { startNewGame(false); }
   });
 
+  var lessonMove = null, turn = 0;
   var piles = Logic.INITIAL_PILES.slice();
   var locked = false;
   var ended = false;
@@ -102,7 +103,7 @@
     Shell.sound(who === 'You win!' ? 'success' : 'retry');
     bannerTitleEl.textContent = who;
     bannerEl.hidden = false;
-    secret.unlock();
+    secret.unlock(lessonMove);
     render();
     return true;
   }
@@ -146,6 +147,7 @@
     timers.push(setTimeout(function () {
       if (token !== runToken || ended) return;
       var move = Logic.computeComputerMove(piles);
+      if (lessonMove && lessonMove.turn === turn) lessonMove.reply = move;
       var startIdx = piles[move.row] - move.take;
       animateRemoval(move.row, startIdx, function () {
         appendLog('Laptop took ' + move.take + ' from row ' + ROW_NAMES[move.row] + ' → [' + piles.join(', ') + ']');
@@ -168,6 +170,8 @@
     piles = Logic.INITIAL_PILES.slice();
     ended = false;
     locked = false;
+    lessonMove = null;
+    turn = 0;
     computerFirst = Boolean(laptopStarts);
     bannerEl.hidden = true;
     logEl.innerHTML = '<p>To take just one, choose the rightmost stone.</p>';
@@ -208,6 +212,15 @@
     var parts = btn.getAttribute('data-act').split('-').map(Number);
     var rowIdx = parts[0];
     var startIdx = parts[1];
+    // Prefer the first missed winning move. A zero position admits no winning reply.
+    var take = piles[rowIdx] - startIdx;
+    var after = Logic.applyMove(piles, rowIdx, take);
+    var x = Logic.nimSum(piles), y = Logic.nimSum(after);
+    turn++;
+    if (!lessonMove || (x && y && !lessonMove.missed)) {
+      lessonMove = { turn:turn, before:piles.slice(), after:after, x:x, y:y, row:rowIdx, take:take,
+        missed:!!(x && y), alternative:x && y ? Logic.computeComputerMove(piles) : null };
+    }
     var fromKeyboard = e.detail === 0;
     animateRemoval(rowIdx, startIdx, function (removedCount) {
       appendLog('You took ' + removedCount + ' from row ' + ROW_NAMES[rowIdx] + ' → [' + piles.join(', ') + ']');

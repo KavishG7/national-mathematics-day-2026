@@ -22,10 +22,9 @@
   var bannerTitleEl = document.getElementById('mr-banner-title');
 
   var RULE_HTML =
-    '<p><strong>4-Gram Pattern Prediction:</strong> The Oracle tracks a <strong>4-press memory window</strong> (only <code>2⁴ = 16</code> possible 4-letter contexts).</p>' +
+    '<p><strong>Four-key prediction.</strong> The Oracle tracks a <strong>4-press memory window</strong> (only <code>2⁴ = 16</code> possible 4-letter contexts).</p>' +
     '<p>Before each press is recorded, it checks how often you previously pressed <strong>F</strong> versus <strong>J</strong> immediately after your last four presses. It predicts the more common choice (and guesses randomly on ties). Only <em>after</em> scoring does it update its counts.</p>' +
-    '<p><strong>Scoring.</strong> The Oracle wins at or above 50% accuracy. In a 100-press game, 49 correct predictions wins it for you. With more presses the same fraction decides the result.</p>' +
-    '<p><strong>Real-World Connection:</strong> Claude Shannon built a mechanical Mind-Reading Machine in 1950 using this idea. Today, Markov predictors power CPU branch predictors and statistical text prediction.</p>';
+    '<p><strong>Scoring.</strong> The Oracle wins at or above 50% accuracy. In a 100-press game, 49 correct predictions give you the win. With more presses the same fraction decides the result.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '07',
@@ -41,6 +40,7 @@
   var title = document.getElementById('mr-title');
   var label = document.getElementById('mr-label');
   var prompt = document.getElementById('mr-prompt');
+  var analyse = document.getElementById('mr-analyse');
   var report = document.getElementById('mr-analysis');
   var patterns = document.getElementById('mr-patterns');
   var summary = document.getElementById('mr-summary');
@@ -78,6 +78,9 @@
     finished = false;
     selected = null;
     report.hidden = finishBtn.hidden = true;
+    analyse.hidden = true;
+    analyse.setAttribute('aria-expanded','false');
+    analyse.textContent = 'Analyse my pattern';
     patterns.replaceChildren();
     summary.textContent = checkpoint.textContent = replay.textContent = '';
     keys.hidden = options.hidden = trailEl.hidden = eyeEl.hidden = false;
@@ -153,7 +156,7 @@
       summary.textContent = 'After '+item.key+' you used F and J equally often. Neither key was more common.';
     } else {
       var frequent = item.F>item.J?'F':'J';
-      summary.textContent = 'After '+item.key+' you pressed '+frequent+' on '+Math.max(item.F,item.J)+' of '+item.total+' occasions. I use the more common key.';
+      summary.textContent = 'After '+item.key+' you pressed '+frequent+' on '+Math.max(item.F,item.J)+' of '+item.total+' occasions.';
     }
     replay.textContent = 'Replay move '+selected.n;
   }
@@ -221,15 +224,24 @@
     leadEl.textContent=win?'You won':'Oracle won';
     statusEl.textContent='The Oracle called '+state.hits+' of '+state.total+' correctly.';
     checkpoint.textContent='First '+target+' · '+firstScore+' correct';
-    report.hidden=false;
+    analyse.hidden=false;
     renderReport();
     bannerTitleEl.textContent=title.textContent+' Oracle score · '+state.hits+' / '+state.total;
-    secret.unlock();
+    secret.unlock(function(){return {shot:selected, hits:state.hits, total:state.total};});
     Shell.sound(win?'success':'retry');
+    analyse.focus({preventScroll:true});
+    analyse.scrollIntoView({block:'nearest'});
+  }
+  analyse.addEventListener('click',function(){
+    if (!finished) return;
+    report.hidden = !report.hidden;
+    analyse.setAttribute('aria-expanded',String(!report.hidden));
+    analyse.textContent = report.hidden ? 'Analyse my pattern' : 'Hide my analysis';
+    if (report.hidden) { stopReplay(); return; }
     report.tabIndex=-1;
     report.focus({preventScroll:true});
     report.scrollIntoView({block:'nearest'});
-  }
+  });
   finishBtn.addEventListener('click',finish);
   replay.addEventListener('click',replayMove);
   btnF.addEventListener('click',function(){handlePress('F');});

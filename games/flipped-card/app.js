@@ -21,8 +21,7 @@
 
   var RULE_HTML =
     '<p><strong>2D Even Parity Code:</strong> When the board expands from 5×5 to 6×6, row 6 and column 6 are computed via XOR so every single row and every single column contains an <strong>even</strong> number of dark squares.</p>' +
-    '<p>Flipping any single square — interior, parity border, or bottom-right corner — changes both its row and column from even to <strong>odd</strong>. Scanning finds the unique odd row and odd column; their intersection is the flipped square.</p>' +
-    '<p><strong>Real-World Connection:</strong> Two-dimensional parity-check codes are the foundation of ECC server memory, QR code error correction, and digital communications.</p>';
+    '<p>Flipping any single square — interior, parity border, or bottom-right corner — changes both its row and column from even to <strong>odd</strong>. Scanning finds the unique odd row and odd column; their intersection is the flipped square.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '05',
@@ -71,7 +70,7 @@
       flip: ['Player 1 · Witness', 'Hide one flip', 'While your partner looks away, change one square. The board will seal immediately.', 'Waiting for a flip', 'Flip any square, including the outer edge.'],
       sealed: ['Hand over the case', 'Evidence sealed', 'Pass the device to the detective. Only the detective should open the board.', 'Inspect board', 'Your secret is safe.'],
       guess: ['Player 2 · Detective', 'Name the square', 'Tap your suspect. You can change your guess until you verify it.', 'Verify my guess', 'Tap a square to mark it without flipping it.'],
-      scan: ['Checking evidence', 'Verifying…', 'Tracing the changed row and column.', '', 'Checking your prediction…'],
+      scan: ['Checking evidence', 'Verifying…', 'Checking your prediction.', '', 'Checking your prediction…'],
       done: ['Case closed', verdictText, verdict ? 'Flipped square · ' + coord(verdict) : '', '', solved ? 'Your guess matched the flipped square.' : 'Blue ring = your guess. Red target = flipped square.']
     }[phase];
     phaseBadgeEl.textContent = stage[0];
@@ -100,7 +99,7 @@
       lines += '<span>R' + (r+1) + '</span>';
       for (var c=0; c<n; c++) {
         var extra = r===5 || c===5;
-        var marked = verdict && (r===verdict.row || c===verdict.col);
+        var marked = verdict && window.QEDPresenter?.exhibition === false && (r===verdict.row || c===verdict.col);
         var hit = phase === 'done' && isCell(verdict,r,c);
         var chosen = isCell(suspect,r,c) && !hit;
         var dark = !!grid[r][c];
@@ -198,7 +197,7 @@
       phase = 'done';
       draw();
       bannerTitleEl.textContent = (win?'Solved! ':'Flipped square · ')+coord(verdict)+'.';
-      secret.unlock();
+      secret.unlock({ state:grid.flat().map(Number), row:verdict.row, col:verdict.col, guess:{row:suspect.row,col:suspect.col} });
       Shell.sound(win?'success':'retry',.68);
     }
     if (reduce.matches) finish();

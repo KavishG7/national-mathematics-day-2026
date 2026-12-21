@@ -13,8 +13,7 @@
 
   var RULE_HTML =
     '<p><strong>Gergonne’s 21-Card Trick:</strong> Placing the chosen 7-card column in the middle forces your card’s 0-based index <code>i ∈ {0..20}</code> through the contraction map <code>i ↦ 7 + ⌊i / 3⌋</code>.</p>' +
-    '<p><strong>Shrinking Window:</strong> After Deal 1, your card must sit in positions <strong>8–14</strong> (7 slots). After Deal 2, positions <strong>10–12</strong> (3 slots). After Deal 3, every candidate collapses onto position <strong>11</strong> (the exact center of 21)!</p>' +
-    '<p><strong>Real-World Connection:</strong> Choosing 1 of 3 piles three times encodes the card’s position in <strong>base-3 (ternary)</strong> — closely related to radix sort and ternary search trees.</p>';
+    '<p><strong>Shrinking Window:</strong> After Deal 1, your card must sit in positions <strong>8–14</strong> (7 slots). After Deal 2, positions <strong>10–12</strong> (3 slots). After Deal 3, every candidate collapses onto position <strong>11</strong> (the exact center of 21)!</p>';
 
   var secret = Shell.createSecretController({
     gameId: '08',
@@ -24,6 +23,7 @@
     onReset: function () { startGame(); }
   });
 
+  var trail = [];
   var cards = [];
   var round = 0;
   var moving = false;
@@ -54,7 +54,7 @@
           '<div class="serial">Sorting machine &nbsp; / &nbsp; Found</div>' +
           '<h2>Is this your card?</h2>' +
           cardHtml(secretCard, false) +
-          '<p style="font:15px var(--digits);color:#363c3a;">' + secretCard.rank + ' of ' + secretCard.suitName + ' (Position 11)</p>' +
+          '<p style="font:15px var(--digits);color:#363c3a;">' + secretCard.rank + ' of ' + secretCard.suitName + '</p>' +
           '<button type="button" class="key primary" id="c21-again-btn">Deal again</button>' +
         '</div>';
       document.getElementById('c21-again-btn').addEventListener('click', function () {
@@ -63,7 +63,9 @@
       });
       bannerTitleEl.textContent = 'Found ' + secretCard.label + '!';
       bannerEl.hidden = false;
-      secret.unlock();
+      secret.unlock({ card:secretCard.label, deals:trail.map(function(deal) {
+        return {col:deal.chosen+1, before:deal.before.indexOf(secretCard)+1, after:deal.after.indexOf(secretCard)+1};
+      }) });
       Shell.sound('success');
       return;
     }
@@ -111,7 +113,9 @@
           });
         });
 
+        var before = cards.slice();
         cards = Logic.gatherMiddle(cards, chosen);
+        trail.push({chosen:chosen, before:before, after:cards.slice()});
         round += 1;
 
         later(function () {
@@ -126,6 +130,7 @@
   function startGame() {
     cancelTimers();
     secret.lock();
+    trail = [];
     cards = Logic.deal21Cards();
     round = 0;
     moving = false;

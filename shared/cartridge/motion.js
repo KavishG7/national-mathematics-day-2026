@@ -54,7 +54,7 @@
     const text=['NUMBER THEORY','TIME DILATION','NIM','DIVISIBILITY','PARITY','PERMUTATIONS','PREDICTION','CARD TRICK','FRACTALS'];
     boot.innerHTML='<div class="boot-art"><img alt=""><div><small></small><strong></strong><div class="boot-line"></div></div></div>';
     boot.querySelector('img').src=game.cover;
-    boot.querySelector('small').textContent='Q.E.D CREW   /   '+game.id+'   ·   '+text[Number(game.id)-1];
+    boot.querySelector('small').textContent='Q.E.D CREW   /   '+game.id+'   ·   '+(window.QEDPresenter?.exhibition===false ? text[Number(game.id)-1] : game.topic.toUpperCase());
     boot.querySelector('strong').textContent=game.title;
     root.classList.add('started');play('boot',.86,1+(Number(game.id)-5)*.022);
     after(850,()=>{root.classList.remove('started','closed');play('shutter',.4)});
