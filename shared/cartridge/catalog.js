@@ -88,7 +88,7 @@
       route: 'games/mind-reader/index.html',
       canonicalPath: 'games/mind-reader/',
       cover: 'shared/cartridge/assets/carts/07.webp',
-      challenge: 'Press F or J at least 50 times. Can you keep the Oracle below 50%?'
+      challenge: 'Press F or J at least 100 times. Can you keep the Oracle below 50%?'
     },
     {
       id: '08',

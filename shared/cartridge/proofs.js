@@ -35,9 +35,9 @@
      const v=['4♥','3♥','Q♣','J♦','6♥'][i];
      return g(box(37+91*i,52,80,85,i===0||i===4?'#ffe0c8':linen)+txt(77+91*i,104,v,26,i===2?ink:warm)+txt(77+91*i,157,s===2?['Start','L','H','M','Hidden'][i]:'',14),i*99)
    })+math(['Choose 4♥ and 6♥','4 → 5 → 6','L H M   →   +2   →   6♥'][s])],
- [ ['Look at the last four presses: F J F J. The Oracle checks every earlier time that four-press window appeared.','In these five examples, F followed FJFJ three times. Predict F before seeing the next press.','Hits divided by total presses give the accuracy. In a 50-press round you win at 24 hits. At 25 the Oracle wins.'],
+ [ ['Look at the last four presses: F J F J. The Oracle checks every earlier time that four-press window appeared.','In these five examples, F followed FJFJ three times. Predict F before seeing the next press.','Hits divided by total presses give the accuracy. In a 100-press round you win at 49 hits. At 50 the Oracle wins.'],
    s=>s<2?n(5,i=>g(box(36+92*i,27,82,53,linen)+txt(77+92*i,60,'FJFJ',19)+txt(77+92*i,123,s?'FJFFJ'[i]:'?',30,s&&'FJFFJ'[i]==='F'?teal:warm),i*100))+math(s?'3 × F    vs    2 × J':'What came after FJFJ?'):
-   txt(260,39,'ORACLE ACCURACY',17)+box(52,77,416,23,linen)+box(52,77,416*.48,23,teal)+line(260,57,260,123,warm,4)+txt(260,145,'50% cutoff',17,warm)+math('24 / 50 = 48%')],
+   txt(260,39,'ORACLE ACCURACY',17)+box(52,77,416,23,linen)+box(52,77,416*.49,23,teal)+line(260,57,260,123,warm,4)+txt(260,145,'50% cutoff',17,warm)+math('49 / 100 = 49%')],
  [ ['The selected column goes between the other two. Your card must be in one of seven positions from 8 through 14.','Redeal in rows. The seven possibilities fit in just three rows. Collect the named column in the middle again.','After the third collection only position 11 remains. Counting positions starts at one.'],
    s=>{const lo=[8,10,11][s],hi=[14,12,11][s];return n(21,i=>{let active=i+1>=lo&&i+1<=hi,x=50+(i%7)*61,y=14+Math.floor(i/7)*48;return g(box(x,y,54,40,active?teal:linen)+txt(x+27,y+27,i+1,19,active?'white':ink),i*17)})+math(['7 possible positions','3 possible positions','Position 11'][s])}],
  [ ['Each move halves the distance to one randomly chosen corner.','The three possible choices map the triangle into three copies at half size. The limiting pattern has a gap in the middle.','Repeating the same rule leaves smaller gaps inside each copy. Random steps build the Sierpiński triangle.'],
@@ -98,11 +98,11 @@
      ['Compare two short sequences. Both contain four Fs and four Js, but one switches keys more often.',
       'In this example, three of the four Fs in the first sequence have another F immediately after them. In the second sequence none do.',
       'Score a prediction by counting hits. You win if the Oracle gets strictly less than half right. Exactly half goes to the Oracle.'],
-     s=>s===2?readings('24 / 50 = 48%','25 / 50 = 50%','HITS DIVIDED BY PRESSES'):
+     s=>s===2?readings('49 / 100 = 49%','50 / 100 = 50%','HITS DIVIDED BY PRESSES'):
        n(2,j=>n(8,i=>{const a=['FFFFJJJJ','FJFJFJFJ'][j];
          return g(tile(44+i*55,21+j*73,47,58,a[i],s===1?a[i]==='F'&&a[i+1]==='F':a[i]==='F',24),i*55)}))+
        math(s?'F after F  ·  3/4 vs 0/4':'Same counts, different order'),
-     '<p><strong>Frequency and context.</strong> Counting F and J alone ignores their order. A conditional frequency asks how often something happened among a smaller set of cases. In FFFFJJJJ, an F is followed by F three times out of four, or 75%. That describes a sample. It cannot guarantee the next press.</p><p><strong>Accuracy.</strong> Divide correct predictions by all scored presses. A score of 25/51 is below half, even though 25/50 is a tie. The game compares exact counts before rounding.</p>'
+     '<p><strong>Frequency and context.</strong> Counting F and J alone ignores their order. A conditional frequency asks how often something happened among a smaller set of cases. In FFFFJJJJ, an F is followed by F three times out of four, or 75%. That describes a sample. It cannot guarantee the next press.</p><p><strong>Accuracy.</strong> Divide correct predictions by all scored presses. A score of 50/101 is below half, even though 50/100 is a tie. The game compares exact counts before rounding.</p>'
    ],
    7:[
      ['A question with three possible answers has three branches. One answer cannot distinguish 21 cards.',
