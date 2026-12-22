@@ -58,7 +58,8 @@
     }
   });
   addEventListener('keydown',e=>{
-    if(welcome.hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(welcome.hidden||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
+       document.querySelector('dialog[open]'))return;
     if(e.repeat){e.preventDefault();return}
     if((e.key==='Enter'||e.key===' ')&&e.target!==music&&e.target!==start){
       e.preventDefault();enter();

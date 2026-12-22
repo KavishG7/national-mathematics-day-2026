@@ -242,7 +242,8 @@
   });
 
   addEventListener('keydown', e => {
-    if (e.defaultPrevented || splash.visible || (e.repeat && e.key === 'Enter') || panel.open || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input,select,textarea')) return;
+    if (e.defaultPrevented || e.isComposing || splash.visible || e.target.isContentEditable ||
+        (e.repeat && !e.key.startsWith('Arrow')) || document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input,select,textarea')) return;
     if (e.key === 'Escape') {
       cancel();
       fx?.stop();
@@ -252,9 +253,11 @@
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       select(index + (e.key === 'ArrowRight' ? 1 : -1));
+      $('#launch').focus({preventScroll:true});
     } else if (/^[1-9]$/.test(e.key)) {
       sound('key', 0.72);
       select(+e.key - 1);
+      $('#launch').focus({preventScroll:true});
     } else if (e.key === 'Enter' && !e.target.closest('button,a')) {
       launch(index);
     }
