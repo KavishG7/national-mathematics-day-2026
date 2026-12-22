@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  var TARGET_PRESSES = 100;
+  var TARGET_PRESSES = 50;
   var WINDOW_SIZE = 4;
 
   function createState() {

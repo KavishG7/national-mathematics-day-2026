@@ -19,7 +19,7 @@
     '04': [['0–9','Type the remaining digits'],['Enter','Reveal from the input'],['N','Try another number after a round']],
     '05': [...boardKeys,['D','Random pattern during setup'],['N','Continue the current step or start a new case'],['U','Undo before handoff']],
     '06': [...boardKeys,['D','Deal five random cards'],['G','Focus the optional guess, then Tab for suit'],['V','Reveal once the deal is ready'],['N','Deal again after the reveal']],
-    '07': [['F J','Make one move per press'],['N','Finish at 100+ moves or replay after finishing'],['A','Open your pattern analysis when available']],
+    '07': [['F J','Make one move per press'],['N','Finish at 50+ moves or replay after finishing'],['A','Open your pattern analysis when available']],
     '08': [['1 2 3','Choose a column'],['N','Deal again after the last round']],
     '09': [['1','Add 100 dots'],['3','Add 3,000 dots']]
   };

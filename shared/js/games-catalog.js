@@ -56,7 +56,7 @@
       slug: 'mind-reader',
       title: 'Beat the Oracle',
       topic: 'Probability and pattern prediction',
-      challenge: 'Press F or J as randomly as you can — can you keep the laptop under 50% after 100 presses?'
+      challenge: 'Press F or J as randomly as you can — can you keep the laptop under 50% after 50 presses?'
     },
     {
       number: '08',

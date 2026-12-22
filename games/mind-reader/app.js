@@ -24,7 +24,7 @@
   var RULE_HTML =
     '<p><strong>Four-key prediction.</strong> The Oracle tracks a <strong>4-press memory window</strong> (only <code>2⁴ = 16</code> possible 4-letter contexts).</p>' +
     '<p>Before each press is recorded, it checks how often you previously pressed <strong>F</strong> versus <strong>J</strong> immediately after your last four presses. It predicts the more common choice (and guesses randomly on ties). Only <em>after</em> scoring does it update its counts.</p>' +
-    '<p><strong>Scoring.</strong> The Oracle wins at or above 50% accuracy. In a 100-press game, 49 correct predictions give you the win. With more presses the same fraction decides the result.</p>';
+    '<p><strong>Scoring.</strong> The Oracle wins at or above 50% accuracy. In a 50-press game, 24 correct predictions give you the win. With more presses the same fraction decides the result.</p>';
 
   var secret = Shell.createSecretController({
     gameId: '07',

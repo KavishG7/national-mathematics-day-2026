@@ -47,17 +47,17 @@ test('predicts BEFORE updating counts so current press does not leak into its ow
   assert.deepEqual(r.state.memo.FFFF, { F: 0, J: 1 });
 });
 
-test('strictly under 50% after 100 presses beats the laptop; 50% or higher does not', function () {
-  assert.equal(MR.evaluateOutcome(49, 99).reachedTarget, false);
-  assert.equal(MR.evaluateOutcome(49, 99).visitorWins, false);
+test('strictly under 50% after 50 presses beats the laptop; 50% or higher does not', function () {
+  assert.equal(MR.evaluateOutcome(24, 49).reachedTarget, false);
+  assert.equal(MR.evaluateOutcome(24, 49).visitorWins, false);
 
-  assert.equal(MR.evaluateOutcome(49, 100).reachedTarget, true);
-  assert.equal(MR.evaluateOutcome(49, 100).visitorWins, true);
+  assert.equal(MR.evaluateOutcome(24, 50).reachedTarget, true);
+  assert.equal(MR.evaluateOutcome(24, 50).visitorWins, true);
 
-  assert.equal(MR.evaluateOutcome(50, 100).reachedTarget, true);
-  assert.equal(MR.evaluateOutcome(50, 100).visitorWins, false);
+  assert.equal(MR.evaluateOutcome(25, 50).reachedTarget, true);
+  assert.equal(MR.evaluateOutcome(25, 50).visitorWins, false);
 
-  assert.equal(MR.evaluateOutcome(65, 100).visitorWins, false);
+  assert.equal(MR.evaluateOutcome(35, 50).visitorWins, false);
 });
 
 test('wrong and empty inputs throw clear validation errors', function () {
